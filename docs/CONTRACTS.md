@@ -303,3 +303,26 @@ Every import, model validation, DB/episode/grid/replay/grader/metric/report call
 described here is future activation source only. None ran during construction;
 all schema parity, integrated behavior, SAMPLE replay/report/campaign checks and
 G0/G1/G2 remain NOT RUN/PENDING. No study, held-out access or custody is granted.
+
+## NORMAL validation checkpoint (2026-10-29)
+
+The focused runtime suite is `tests/d1/test_contracts_grading.py`. Both on-disk
+Draft 2020-12 schemas now derive from their Pydantic generators; exact artifact
+parity and source acceptance are checked. The private schema includes standalone
+GoldQuestion and CustodyManifest definitions through Pydantic's shared definition
+builder, so recursive references and defaults have one source of truth. To
+regenerate, serialize `public_json_schema()` or `private_json_schema()` with
+`$schema=https://json-schema.org/draft/2020-12/schema` added at the root.
+
+JSON Schema covers structure; strict scalar typing and cross-field semantics,
+including tree-wide depth/node limits, disclosure dependencies, field types and
+truth-vector coverage, additionally require Pydantic admission. JSON Schema's
+integer semantics admit integral JSON numbers that Python strict-int validation
+can refuse. Structural schema success alone is never admission.
+
+Contract-v1 is **ready for INT freeze consideration**, subject to the exact
+candidate's reviewed test evidence. D1 does not freeze it or assert G0/G1/G2,
+held-out screening, wheel isolation or complete combined-product acceptance.
+The earlier NOT RUN paragraphs record the construction checkpoint, not the
+later authorized NORMAL checks. See the current run's D1 READY receipt for
+executed commands, counts and candidate identity.

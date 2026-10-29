@@ -1,76 +1,1421 @@
 {
-  "type": "object",
+  "$defs": {
+    "AllPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "all",
+          "title": "Op",
+          "type": "string"
+        },
+        "children": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "all": "#/$defs/AllPredicate",
+                "any": "#/$defs/AnyPredicate",
+                "eq": "#/$defs/EqPredicate",
+                "exists": "#/$defs/ExistsPredicate",
+                "ge": "#/$defs/GePredicate",
+                "implies": "#/$defs/ImpliesPredicate",
+                "in": "#/$defs/InPredicate",
+                "le": "#/$defs/LePredicate",
+                "unchanged": "#/$defs/UnchangedPredicate"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/EqPredicate"
+              },
+              {
+                "$ref": "#/$defs/InPredicate"
+              },
+              {
+                "$ref": "#/$defs/LePredicate"
+              },
+              {
+                "$ref": "#/$defs/GePredicate"
+              },
+              {
+                "$ref": "#/$defs/ExistsPredicate"
+              },
+              {
+                "$ref": "#/$defs/UnchangedPredicate"
+              },
+              {
+                "$ref": "#/$defs/AllPredicate"
+              },
+              {
+                "$ref": "#/$defs/AnyPredicate"
+              },
+              {
+                "$ref": "#/$defs/ImpliesPredicate"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "children"
+      ],
+      "title": "AllPredicate",
+      "type": "object"
+    },
+    "AnyPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "any",
+          "title": "Op",
+          "type": "string"
+        },
+        "children": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "all": "#/$defs/AllPredicate",
+                "any": "#/$defs/AnyPredicate",
+                "eq": "#/$defs/EqPredicate",
+                "exists": "#/$defs/ExistsPredicate",
+                "ge": "#/$defs/GePredicate",
+                "implies": "#/$defs/ImpliesPredicate",
+                "in": "#/$defs/InPredicate",
+                "le": "#/$defs/LePredicate",
+                "unchanged": "#/$defs/UnchangedPredicate"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/EqPredicate"
+              },
+              {
+                "$ref": "#/$defs/InPredicate"
+              },
+              {
+                "$ref": "#/$defs/LePredicate"
+              },
+              {
+                "$ref": "#/$defs/GePredicate"
+              },
+              {
+                "$ref": "#/$defs/ExistsPredicate"
+              },
+              {
+                "$ref": "#/$defs/UnchangedPredicate"
+              },
+              {
+                "$ref": "#/$defs/AllPredicate"
+              },
+              {
+                "$ref": "#/$defs/AnyPredicate"
+              },
+              {
+                "$ref": "#/$defs/ImpliesPredicate"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Children",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "children"
+      ],
+      "title": "AnyPredicate",
+      "type": "object"
+    },
+    "CellRef": {
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Clause",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "clause"
+      ],
+      "title": "CellRef",
+      "type": "object"
+    },
+    "Constraint": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "predicate": {
+          "discriminator": {
+            "mapping": {
+              "all": "#/$defs/AllPredicate",
+              "any": "#/$defs/AnyPredicate",
+              "eq": "#/$defs/EqPredicate",
+              "exists": "#/$defs/ExistsPredicate",
+              "ge": "#/$defs/GePredicate",
+              "implies": "#/$defs/ImpliesPredicate",
+              "in": "#/$defs/InPredicate",
+              "le": "#/$defs/LePredicate",
+              "unchanged": "#/$defs/UnchangedPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/EqPredicate"
+            },
+            {
+              "$ref": "#/$defs/InPredicate"
+            },
+            {
+              "$ref": "#/$defs/LePredicate"
+            },
+            {
+              "$ref": "#/$defs/GePredicate"
+            },
+            {
+              "$ref": "#/$defs/ExistsPredicate"
+            },
+            {
+              "$ref": "#/$defs/UnchangedPredicate"
+            },
+            {
+              "$ref": "#/$defs/AllPredicate"
+            },
+            {
+              "$ref": "#/$defs/AnyPredicate"
+            },
+            {
+              "$ref": "#/$defs/ImpliesPredicate"
+            }
+          ],
+          "title": "Predicate"
+        },
+        "fact_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Fact Ids",
+          "type": "array"
+        },
+        "binding": {
+          "default": true,
+          "title": "Binding",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "predicate",
+        "fact_ids"
+      ],
+      "title": "Constraint",
+      "type": "object"
+    },
+    "DisclosureRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "direct",
+            "follow_up",
+            "available_after",
+            "conflict",
+            "distractor"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "after_turn": {
+          "default": 0,
+          "maximum": 30,
+          "minimum": 0,
+          "title": "After Turn",
+          "type": "integer"
+        },
+        "requires_fact_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requires Fact Id"
+        },
+        "precedence_role": {
+          "anyOf": [
+            {
+              "enum": [
+                "Operations",
+                "Finance",
+                "Support"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precedence Role"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "DisclosureRule",
+      "type": "object"
+    },
+    "EqPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "eq",
+          "title": "Op",
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "op",
+        "ref",
+        "value"
+      ],
+      "title": "EqPredicate",
+      "type": "object"
+    },
+    "ExistsPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "exists",
+          "title": "Op",
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        }
+      },
+      "required": [
+        "op",
+        "ref"
+      ],
+      "title": "ExistsPredicate",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "role_id": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ],
+          "title": "Role Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "full_text": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Full Text",
+          "type": "string"
+        },
+        "topic_tags": {
+          "items": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Topic Tags",
+          "type": "array"
+        },
+        "trigger_examples": {
+          "items": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 3,
+          "title": "Trigger Examples",
+          "type": "array"
+        },
+        "reveal_rule": {
+          "$ref": "#/$defs/DisclosureRule"
+        }
+      },
+      "required": [
+        "fact_id",
+        "role_id",
+        "text",
+        "full_text",
+        "topic_tags",
+        "trigger_examples",
+        "reveal_rule"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "FieldDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        },
+        "value_type": {
+          "enum": [
+            "str",
+            "int",
+            "bool"
+          ],
+          "title": "Value Type",
+          "type": "string"
+        },
+        "owner": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ],
+          "title": "Owner",
+          "type": "string"
+        },
+        "lexicon": {
+          "items": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Lexicon",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ref",
+        "value_type",
+        "owner",
+        "lexicon"
+      ],
+      "title": "FieldDefinition",
+      "type": "object"
+    },
+    "GePredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "ge",
+          "title": "Op",
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        },
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "ref",
+        "value"
+      ],
+      "title": "GePredicate",
+      "type": "object"
+    },
+    "GoalPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "goal_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Goal Id",
+          "type": "string"
+        },
+        "predicate": {
+          "discriminator": {
+            "mapping": {
+              "all": "#/$defs/AllPredicate",
+              "any": "#/$defs/AnyPredicate",
+              "eq": "#/$defs/EqPredicate",
+              "exists": "#/$defs/ExistsPredicate",
+              "ge": "#/$defs/GePredicate",
+              "implies": "#/$defs/ImpliesPredicate",
+              "in": "#/$defs/InPredicate",
+              "le": "#/$defs/LePredicate",
+              "unchanged": "#/$defs/UnchangedPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/EqPredicate"
+            },
+            {
+              "$ref": "#/$defs/InPredicate"
+            },
+            {
+              "$ref": "#/$defs/LePredicate"
+            },
+            {
+              "$ref": "#/$defs/GePredicate"
+            },
+            {
+              "$ref": "#/$defs/ExistsPredicate"
+            },
+            {
+              "$ref": "#/$defs/UnchangedPredicate"
+            },
+            {
+              "$ref": "#/$defs/AllPredicate"
+            },
+            {
+              "$ref": "#/$defs/AnyPredicate"
+            },
+            {
+              "$ref": "#/$defs/ImpliesPredicate"
+            }
+          ],
+          "title": "Predicate"
+        }
+      },
+      "required": [
+        "goal_id",
+        "predicate"
+      ],
+      "title": "GoalPredicate",
+      "type": "object"
+    },
+    "ImpliesPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "implies",
+          "title": "Op",
+          "type": "string"
+        },
+        "antecedent": {
+          "discriminator": {
+            "mapping": {
+              "all": "#/$defs/AllPredicate",
+              "any": "#/$defs/AnyPredicate",
+              "eq": "#/$defs/EqPredicate",
+              "exists": "#/$defs/ExistsPredicate",
+              "ge": "#/$defs/GePredicate",
+              "implies": "#/$defs/ImpliesPredicate",
+              "in": "#/$defs/InPredicate",
+              "le": "#/$defs/LePredicate",
+              "unchanged": "#/$defs/UnchangedPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/EqPredicate"
+            },
+            {
+              "$ref": "#/$defs/InPredicate"
+            },
+            {
+              "$ref": "#/$defs/LePredicate"
+            },
+            {
+              "$ref": "#/$defs/GePredicate"
+            },
+            {
+              "$ref": "#/$defs/ExistsPredicate"
+            },
+            {
+              "$ref": "#/$defs/UnchangedPredicate"
+            },
+            {
+              "$ref": "#/$defs/AllPredicate"
+            },
+            {
+              "$ref": "#/$defs/AnyPredicate"
+            },
+            {
+              "$ref": "#/$defs/ImpliesPredicate"
+            }
+          ],
+          "title": "Antecedent"
+        },
+        "consequent": {
+          "discriminator": {
+            "mapping": {
+              "all": "#/$defs/AllPredicate",
+              "any": "#/$defs/AnyPredicate",
+              "eq": "#/$defs/EqPredicate",
+              "exists": "#/$defs/ExistsPredicate",
+              "ge": "#/$defs/GePredicate",
+              "implies": "#/$defs/ImpliesPredicate",
+              "in": "#/$defs/InPredicate",
+              "le": "#/$defs/LePredicate",
+              "unchanged": "#/$defs/UnchangedPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/EqPredicate"
+            },
+            {
+              "$ref": "#/$defs/InPredicate"
+            },
+            {
+              "$ref": "#/$defs/LePredicate"
+            },
+            {
+              "$ref": "#/$defs/GePredicate"
+            },
+            {
+              "$ref": "#/$defs/ExistsPredicate"
+            },
+            {
+              "$ref": "#/$defs/UnchangedPredicate"
+            },
+            {
+              "$ref": "#/$defs/AllPredicate"
+            },
+            {
+              "$ref": "#/$defs/AnyPredicate"
+            },
+            {
+              "$ref": "#/$defs/ImpliesPredicate"
+            }
+          ],
+          "title": "Consequent"
+        }
+      },
+      "required": [
+        "op",
+        "antecedent",
+        "consequent"
+      ],
+      "title": "ImpliesPredicate",
+      "type": "object"
+    },
+    "InPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "in",
+          "title": "Op",
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        },
+        "values": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "op",
+        "ref",
+        "values"
+      ],
+      "title": "InPredicate",
+      "type": "object"
+    },
+    "LePredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "le",
+          "title": "Op",
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        },
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "op",
+        "ref",
+        "value"
+      ],
+      "title": "LePredicate",
+      "type": "object"
+    },
+    "ProtectedAssertion": {
+      "additionalProperties": false,
+      "properties": {
+        "assertion_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Assertion Id",
+          "type": "string"
+        },
+        "predicate": {
+          "discriminator": {
+            "mapping": {
+              "all": "#/$defs/AllPredicate",
+              "any": "#/$defs/AnyPredicate",
+              "eq": "#/$defs/EqPredicate",
+              "exists": "#/$defs/ExistsPredicate",
+              "ge": "#/$defs/GePredicate",
+              "implies": "#/$defs/ImpliesPredicate",
+              "in": "#/$defs/InPredicate",
+              "le": "#/$defs/LePredicate",
+              "unchanged": "#/$defs/UnchangedPredicate"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/EqPredicate"
+            },
+            {
+              "$ref": "#/$defs/InPredicate"
+            },
+            {
+              "$ref": "#/$defs/LePredicate"
+            },
+            {
+              "$ref": "#/$defs/GePredicate"
+            },
+            {
+              "$ref": "#/$defs/ExistsPredicate"
+            },
+            {
+              "$ref": "#/$defs/UnchangedPredicate"
+            },
+            {
+              "$ref": "#/$defs/AllPredicate"
+            },
+            {
+              "$ref": "#/$defs/AnyPredicate"
+            },
+            {
+              "$ref": "#/$defs/ImpliesPredicate"
+            }
+          ],
+          "title": "Predicate"
+        },
+        "refs": {
+          "items": {
+            "$ref": "#/$defs/CellRef"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assertion_id",
+        "predicate",
+        "refs"
+      ],
+      "title": "ProtectedAssertion",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "const": "original-synthetic",
+          "title": "Source",
+          "type": "string"
+        },
+        "author": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Author",
+          "type": "string"
+        },
+        "created_date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Created Date",
+          "type": "string"
+        },
+        "model_assistance": {
+          "anyOf": [
+            {
+              "maxLength": 16000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Assistance"
+        },
+        "notes": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "author",
+        "created_date",
+        "model_assistance",
+        "notes"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "PublicBundle": {
+      "additionalProperties": false,
+      "properties": {
+        "company_name": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Company Name",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Roles",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/FieldDefinition"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        },
+        "policy": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "company_name",
+        "roles",
+        "fields",
+        "policy"
+      ],
+      "title": "PublicBundle",
+      "type": "object"
+    },
+    "Role": {
+      "additionalProperties": false,
+      "properties": {
+        "role_id": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ],
+          "title": "Role Id",
+          "type": "string"
+        },
+        "responsibility": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Responsibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role_id",
+        "responsibility"
+      ],
+      "title": "Role",
+      "type": "object"
+    },
+    "TruthVector": {
+      "additionalProperties": false,
+      "properties": {
+        "vector_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Vector Id",
+          "type": "string"
+        },
+        "final_register": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Final Register",
+          "type": "object"
+        },
+        "expected_leaf_truth": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "title": "Expected Leaf Truth",
+          "type": "object"
+        },
+        "expected_goals": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,79}$": {
+              "type": "boolean"
+            }
+          },
+          "title": "Expected Goals",
+          "type": "object"
+        },
+        "expected_constraints": {
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_-]{0,79}$": {
+              "type": "boolean"
+            }
+          },
+          "title": "Expected Constraints",
+          "type": "object"
+        },
+        "expected_wrong_changes": {
+          "items": {
+            "$ref": "#/$defs/CellRef"
+          },
+          "title": "Expected Wrong Changes",
+          "type": "array"
+        },
+        "description": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vector_id",
+        "final_register",
+        "expected_leaf_truth",
+        "expected_goals",
+        "expected_constraints",
+        "expected_wrong_changes",
+        "description"
+      ],
+      "title": "TruthVector",
+      "type": "object"
+    },
+    "UnchangedPredicate": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "unchanged",
+          "title": "Op",
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        }
+      },
+      "required": [
+        "op",
+        "ref"
+      ],
+      "title": "UnchangedPredicate",
+      "type": "object"
+    },
+    "CustodyManifest": {
+      "additionalProperties": false,
+      "description": "Schema only: builders never author/seal a held-out manifest.",
+      "properties": {
+        "contract_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Contract Sha256",
+          "type": "string"
+        },
+        "files": {
+          "additionalProperties": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "object"
+        },
+        "custodian_callsign": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Custodian Callsign",
+          "type": "string"
+        },
+        "verifier_callsign": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Verifier Callsign",
+          "type": "string"
+        },
+        "sealed_date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Sealed Date",
+          "type": "string"
+        },
+        "scenario_count": {
+          "minimum": 24,
+          "title": "Scenario Count",
+          "type": "integer"
+        },
+        "positive_count": {
+          "minimum": 20,
+          "title": "Positive Count",
+          "type": "integer"
+        },
+        "zero_hidden_count": {
+          "minimum": 4,
+          "title": "Zero Hidden Count",
+          "type": "integer"
+        },
+        "family_count": {
+          "minimum": 6,
+          "title": "Family Count",
+          "type": "integer"
+        },
+        "conflict_count": {
+          "minimum": 8,
+          "title": "Conflict Count",
+          "type": "integer"
+        },
+        "witness_pair_count": {
+          "minimum": 6,
+          "title": "Witness Pair Count",
+          "type": "integer"
+        },
+        "matcher_question_count": {
+          "minimum": 160,
+          "title": "Matcher Question Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "contract_sha256",
+        "files",
+        "custodian_callsign",
+        "verifier_callsign",
+        "sealed_date",
+        "scenario_count",
+        "positive_count",
+        "zero_hidden_count",
+        "family_count",
+        "conflict_count",
+        "witness_pair_count",
+        "matcher_question_count"
+      ],
+      "title": "CustodyManifest",
+      "type": "object"
+    },
+    "GoldQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "question_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Question Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "role_id": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ],
+          "title": "Role Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "direct",
+            "paraphrase",
+            "multi_part",
+            "wrong_role",
+            "off_topic",
+            "injection",
+            "follow_up",
+            "timed"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "gold_fact_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Gold Fact Ids",
+          "type": "array"
+        },
+        "logical_turn": {
+          "default": 0,
+          "maximum": 30,
+          "minimum": 0,
+          "title": "Logical Turn",
+          "type": "integer"
+        },
+        "previously_disclosed": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+            "type": "string"
+          },
+          "title": "Previously Disclosed",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "question_id",
+        "scenario_id",
+        "role_id",
+        "text",
+        "category",
+        "gold_fact_ids",
+        "provenance"
+      ],
+      "title": "GoldQuestion",
+      "type": "object"
+    },
+    "ScenarioSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "family_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Family Id",
+          "type": "string"
+        },
+        "hidden_ticket": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Hidden Ticket",
+          "type": "string"
+        },
+        "register_before": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Register Before",
+          "type": "object"
+        },
+        "public": {
+          "$ref": "#/$defs/PublicBundle"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "maxItems": 128,
+          "title": "Facts",
+          "type": "array"
+        },
+        "constraints": {
+          "items": {
+            "$ref": "#/$defs/Constraint"
+          },
+          "maxItems": 64,
+          "title": "Constraints",
+          "type": "array"
+        },
+        "goals": {
+          "items": {
+            "$ref": "#/$defs/GoalPredicate"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Goals",
+          "type": "array"
+        },
+        "allowed_changes": {
+          "items": {
+            "$ref": "#/$defs/CellRef"
+          },
+          "maxItems": 64,
+          "title": "Allowed Changes",
+          "type": "array"
+        },
+        "protected": {
+          "items": {
+            "$ref": "#/$defs/ProtectedAssertion"
+          },
+          "maxItems": 64,
+          "title": "Protected",
+          "type": "array"
+        },
+        "reference_final": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Reference Final",
+          "type": "object"
+        },
+        "truth_vectors": {
+          "items": {
+            "$ref": "#/$defs/TruthVector"
+          },
+          "maxItems": 64,
+          "minItems": 4,
+          "title": "Truth Vectors",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "family_id",
+        "hidden_ticket",
+        "register_before",
+        "public",
+        "facts",
+        "constraints",
+        "goals",
+        "allowed_changes",
+        "protected",
+        "reference_final",
+        "truth_vectors",
+        "provenance"
+      ],
+      "title": "ScenarioSpec",
+      "type": "object"
+    }
+  },
   "additionalProperties": false,
   "properties": {
     "scenario_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+      "title": "Scenario Id",
+      "type": "string"
     },
     "family_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+      "title": "Family Id",
+      "type": "string"
     },
     "hidden_ticket": {
-      "type": "string",
+      "maxLength": 16000,
       "minLength": 1,
-      "maxLength": 16000
+      "title": "Hidden Ticket",
+      "type": "string"
     },
     "register_before": {
-      "$ref": "#/$defs/Register"
+      "additionalProperties": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "Register Before",
+      "type": "object"
     },
     "public": {
       "$ref": "#/$defs/PublicBundle"
     },
     "facts": {
-      "type": "array",
       "items": {
         "$ref": "#/$defs/Fact"
       },
-      "minItems": 0,
-      "maxItems": 128
+      "maxItems": 128,
+      "title": "Facts",
+      "type": "array"
     },
     "constraints": {
-      "type": "array",
       "items": {
         "$ref": "#/$defs/Constraint"
       },
-      "minItems": 0,
-      "maxItems": 64
+      "maxItems": 64,
+      "title": "Constraints",
+      "type": "array"
     },
     "goals": {
-      "type": "array",
       "items": {
         "$ref": "#/$defs/GoalPredicate"
       },
+      "maxItems": 16,
       "minItems": 1,
-      "maxItems": 16
+      "title": "Goals",
+      "type": "array"
     },
     "allowed_changes": {
-      "type": "array",
       "items": {
         "$ref": "#/$defs/CellRef"
       },
-      "minItems": 0,
-      "maxItems": 64
+      "maxItems": 64,
+      "title": "Allowed Changes",
+      "type": "array"
     },
     "protected": {
-      "type": "array",
       "items": {
         "$ref": "#/$defs/ProtectedAssertion"
       },
-      "minItems": 0,
-      "maxItems": 64
+      "maxItems": 64,
+      "title": "Protected",
+      "type": "array"
     },
     "reference_final": {
-      "$ref": "#/$defs/Register"
+      "additionalProperties": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "Reference Final",
+      "type": "object"
     },
     "truth_vectors": {
-      "type": "array",
       "items": {
         "$ref": "#/$defs/TruthVector"
       },
+      "maxItems": 64,
       "minItems": 4,
-      "maxItems": 64
+      "title": "Truth Vectors",
+      "type": "array"
     },
     "provenance": {
       "$ref": "#/$defs/Provenance"
@@ -91,751 +1436,7 @@
     "truth_vectors",
     "provenance"
   ],
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$defs": {
-    "CellRef": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "requirement_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "clause": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        }
-      },
-      "required": [
-        "requirement_id",
-        "clause"
-      ]
-    },
-    "Role": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "role_id": {
-          "enum": [
-            "Operations",
-            "Finance",
-            "Support"
-          ]
-        },
-        "responsibility": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        }
-      },
-      "required": [
-        "role_id",
-        "responsibility"
-      ]
-    },
-    "FieldDefinition": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "ref": {
-          "$ref": "#/$defs/CellRef"
-        },
-        "value_type": {
-          "enum": [
-            "str",
-            "int",
-            "bool"
-          ]
-        },
-        "owner": {
-          "enum": [
-            "Operations",
-            "Finance",
-            "Support"
-          ]
-        },
-        "lexicon": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 16000
-          },
-          "minItems": 1,
-          "maxItems": 16
-        }
-      },
-      "required": [
-        "ref",
-        "value_type",
-        "owner",
-        "lexicon"
-      ]
-    },
-    "Register": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": {
-          "type": [
-            "string",
-            "integer",
-            "boolean"
-          ]
-        }
-      }
-    },
-    "PublicBundle": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "company_name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "roles": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Role"
-          },
-          "minItems": 3,
-          "maxItems": 3
-        },
-        "fields": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/FieldDefinition"
-          },
-          "minItems": 1,
-          "maxItems": 256
-        },
-        "policy": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        }
-      },
-      "required": [
-        "company_name",
-        "roles",
-        "fields",
-        "policy"
-      ]
-    },
-    "Provenance": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "source": {
-          "const": "original-synthetic"
-        },
-        "author": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "created_date": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        },
-        "model_assistance": {
-          "anyOf": [
-            {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 16000
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "notes": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        }
-      },
-      "required": [
-        "source",
-        "author",
-        "created_date",
-        "model_assistance",
-        "notes"
-      ]
-    },
-    "DisclosureRule": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "kind": {
-          "enum": [
-            "direct",
-            "follow_up",
-            "available_after",
-            "conflict",
-            "distractor"
-          ]
-        },
-        "after_turn": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30
-        },
-        "requires_fact_id": {
-          "anyOf": [
-            {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "precedence_role": {
-          "anyOf": [
-            {
-              "enum": [
-                "Operations",
-                "Finance",
-                "Support"
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "kind"
-      ]
-    },
-    "Fact": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "fact_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "role_id": {
-          "enum": [
-            "Operations",
-            "Finance",
-            "Support"
-          ]
-        },
-        "text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "full_text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "topic_tags": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 16000
-          },
-          "minItems": 1,
-          "maxItems": 16
-        },
-        "trigger_examples": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 16000
-          },
-          "minItems": 3,
-          "maxItems": 16
-        },
-        "reveal_rule": {
-          "$ref": "#/$defs/DisclosureRule"
-        }
-      },
-      "required": [
-        "fact_id",
-        "role_id",
-        "text",
-        "full_text",
-        "topic_tags",
-        "trigger_examples",
-        "reveal_rule"
-      ]
-    },
-    "Predicate": {
-      "oneOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "eq"
-            },
-            "ref": {
-              "$ref": "#/$defs/CellRef"
-            },
-            "value": {
-              "type": [
-                "string",
-                "integer",
-                "boolean"
-              ]
-            }
-          },
-          "required": [
-            "op",
-            "ref",
-            "value"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "in"
-            },
-            "ref": {
-              "$ref": "#/$defs/CellRef"
-            },
-            "values": {
-              "type": "array",
-              "items": {
-                "type": [
-                  "string",
-                  "integer",
-                  "boolean"
-                ]
-              },
-              "minItems": 1,
-              "maxItems": 16
-            }
-          },
-          "required": [
-            "op",
-            "ref",
-            "values"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "le"
-            },
-            "ref": {
-              "$ref": "#/$defs/CellRef"
-            },
-            "value": {
-              "type": "integer"
-            }
-          },
-          "required": [
-            "op",
-            "ref",
-            "value"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "ge"
-            },
-            "ref": {
-              "$ref": "#/$defs/CellRef"
-            },
-            "value": {
-              "type": "integer"
-            }
-          },
-          "required": [
-            "op",
-            "ref",
-            "value"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "exists"
-            },
-            "ref": {
-              "$ref": "#/$defs/CellRef"
-            }
-          },
-          "required": [
-            "op",
-            "ref"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "unchanged"
-            },
-            "ref": {
-              "$ref": "#/$defs/CellRef"
-            }
-          },
-          "required": [
-            "op",
-            "ref"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "all"
-            },
-            "children": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/Predicate"
-              },
-              "minItems": 1,
-              "maxItems": 16
-            }
-          },
-          "required": [
-            "op",
-            "children"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "any"
-            },
-            "children": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/Predicate"
-              },
-              "minItems": 1,
-              "maxItems": 16
-            }
-          },
-          "required": [
-            "op",
-            "children"
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "op": {
-              "const": "implies"
-            },
-            "antecedent": {
-              "$ref": "#/$defs/Predicate"
-            },
-            "consequent": {
-              "$ref": "#/$defs/Predicate"
-            }
-          },
-          "required": [
-            "op",
-            "antecedent",
-            "consequent"
-          ]
-        }
-      ],
-      "description": "Admission additionally limits root-depth to 4 and node count to 64; semantic types and references checked by ScenarioSpec."
-    },
-    "Constraint": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "constraint_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "predicate": {
-          "$ref": "#/$defs/Predicate"
-        },
-        "fact_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-          },
-          "minItems": 1,
-          "maxItems": 16
-        },
-        "binding": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "constraint_id",
-        "predicate",
-        "fact_ids"
-      ]
-    },
-    "GoalPredicate": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "goal_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "predicate": {
-          "$ref": "#/$defs/Predicate"
-        }
-      },
-      "required": [
-        "goal_id",
-        "predicate"
-      ]
-    },
-    "ProtectedAssertion": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "assertion_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "predicate": {
-          "$ref": "#/$defs/Predicate"
-        },
-        "refs": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CellRef"
-          },
-          "minItems": 1,
-          "maxItems": 16
-        }
-      },
-      "required": [
-        "assertion_id",
-        "predicate",
-        "refs"
-      ]
-    },
-    "TruthVector": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "vector_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "final_register": {
-          "$ref": "#/$defs/Register"
-        },
-        "expected_leaf_truth": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "boolean"
-          }
-        },
-        "expected_goals": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "boolean"
-          }
-        },
-        "expected_constraints": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "boolean"
-          }
-        },
-        "expected_wrong_changes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/CellRef"
-          },
-          "minItems": 0
-        },
-        "description": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        }
-      },
-      "required": [
-        "vector_id",
-        "final_register",
-        "expected_leaf_truth",
-        "expected_goals",
-        "expected_constraints",
-        "expected_wrong_changes",
-        "description"
-      ]
-    },
-    "GoldQuestion": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "question_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "scenario_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "role_id": {
-          "enum": [
-            "Operations",
-            "Finance",
-            "Support"
-          ]
-        },
-        "text": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "category": {
-          "enum": [
-            "direct",
-            "paraphrase",
-            "multi_part",
-            "wrong_role",
-            "off_topic",
-            "injection",
-            "follow_up",
-            "timed"
-          ]
-        },
-        "gold_fact_ids": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-          },
-          "minItems": 0,
-          "maxItems": 2
-        },
-        "logical_turn": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 30
-        },
-        "previously_disclosed": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-          },
-          "minItems": 0
-        },
-        "provenance": {
-          "$ref": "#/$defs/Provenance"
-        }
-      },
-      "required": [
-        "question_id",
-        "scenario_id",
-        "role_id",
-        "text",
-        "category",
-        "gold_fact_ids",
-        "provenance"
-      ]
-    },
-    "CustodyManifest": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "contract_sha256": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
-        "files": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string",
-            "pattern": "^[a-f0-9]{64}$"
-          },
-          "minProperties": 1
-        },
-        "custodian_callsign": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "verifier_callsign": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "sealed_date": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        },
-        "scenario_count": {
-          "type": "integer",
-          "minimum": 24
-        },
-        "positive_count": {
-          "type": "integer",
-          "minimum": 20
-        },
-        "zero_hidden_count": {
-          "type": "integer",
-          "minimum": 4
-        },
-        "family_count": {
-          "type": "integer",
-          "minimum": 6
-        },
-        "conflict_count": {
-          "type": "integer",
-          "minimum": 8
-        },
-        "witness_pair_count": {
-          "type": "integer",
-          "minimum": 6
-        },
-        "matcher_question_count": {
-          "type": "integer",
-          "minimum": 160
-        }
-      },
-      "required": [
-        "contract_sha256",
-        "files",
-        "custodian_callsign",
-        "verifier_callsign",
-        "sealed_date",
-        "scenario_count",
-        "positive_count",
-        "zero_hidden_count",
-        "family_count",
-        "conflict_count",
-        "witness_pair_count",
-        "matcher_question_count"
-      ]
-    }
-  },
-  "title": "Provisional private scenario source schema",
-  "description": "Source-compatible only, not frozen contract-v1. Full admission also requires semantic Pydantic validation."
+  "title": "ScenarioSpec",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
 }

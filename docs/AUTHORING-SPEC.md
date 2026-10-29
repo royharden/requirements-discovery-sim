@@ -93,3 +93,24 @@ Held-out authoring is forbidden to builders. The separately appointed custodian
 authors and seals 24 scenarios in 6 new families (20 positive, 4 zero-hidden),
 ≥8 conflict cases, ≥6 witness pairs and ≥160 gold questions outside this repo.
 The builder receives only a manifest and admission records.
+
+## Development edge controls (NORMAL validation)
+
+The six paired development families remain exactly twelve scenarios.
+`data/dev/controls/dev-zero-hidden.json` is an additional standalone dev-only
+control, outside the paired-corpus catalog and necessity-witness calculation.
+It has no facts or hidden constraints, two valid and two invalid authored states,
+and exercises null miss-rate denominators and FULL-with-no-additions. Validate,
+lint and grade it like other ScenarioSpec inputs; it is not held-out data.
+
+The paired dev question set now has 145 authored questions. Its additional
+Operations multipart question asks for both courier cutoff and notice-wording
+context in dev-skip-a; the latter is an added nonbinding same-owner fact. Both
+gold facts are directly eligible, without invented disclosure history. Gold is
+authored from scenario meaning and is never derived from matcher selection.
+The matcher may still fail this case; D3 owns measured matcher diagnostics.
+
+Local D1 regressions exercise schema parity, strict/closed malformed inputs,
+authored truth vectors and mutations, import boundaries, leak negative controls,
+witness refusal, FULL derivation and evaluator CLI validation/lint/grading.
+This does not replace independent semantic screening or custody admission.

@@ -1,18 +1,174 @@
 {
-  "type": "object",
+  "$defs": {
+    "CellRef": {
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "clause": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+          "title": "Clause",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "clause"
+      ],
+      "title": "CellRef",
+      "type": "object"
+    },
+    "FieldDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        },
+        "value_type": {
+          "enum": [
+            "str",
+            "int",
+            "bool"
+          ],
+          "title": "Value Type",
+          "type": "string"
+        },
+        "owner": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ],
+          "title": "Owner",
+          "type": "string"
+        },
+        "lexicon": {
+          "items": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Lexicon",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ref",
+        "value_type",
+        "owner",
+        "lexicon"
+      ],
+      "title": "FieldDefinition",
+      "type": "object"
+    },
+    "PublicBundle": {
+      "additionalProperties": false,
+      "properties": {
+        "company_name": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Company Name",
+          "type": "string"
+        },
+        "roles": {
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Roles",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/FieldDefinition"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        },
+        "policy": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "company_name",
+        "roles",
+        "fields",
+        "policy"
+      ],
+      "title": "PublicBundle",
+      "type": "object"
+    },
+    "Role": {
+      "additionalProperties": false,
+      "properties": {
+        "role_id": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ],
+          "title": "Role Id",
+          "type": "string"
+        },
+        "responsibility": {
+          "maxLength": 16000,
+          "minLength": 1,
+          "title": "Responsibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role_id",
+        "responsibility"
+      ],
+      "title": "Role",
+      "type": "object"
+    }
+  },
   "additionalProperties": false,
+  "description": "On-disk public sample/dev projection; not the per-step agent observation.",
   "properties": {
     "scenario_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$",
+      "title": "Scenario Id",
+      "type": "string"
     },
     "ticket": {
-      "type": "string",
+      "maxLength": 16000,
       "minLength": 1,
-      "maxLength": 16000
+      "title": "Ticket",
+      "type": "string"
     },
     "register_before": {
-      "$ref": "#/$defs/Register"
+      "additionalProperties": {
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "title": "Register Before",
+      "type": "object"
     },
     "public": {
       "$ref": "#/$defs/PublicBundle"
@@ -24,138 +180,7 @@
     "register_before",
     "public"
   ],
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$defs": {
-    "CellRef": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "requirement_id": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        },
-        "clause": {
-          "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-        }
-      },
-      "required": [
-        "requirement_id",
-        "clause"
-      ]
-    },
-    "Role": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "role_id": {
-          "enum": [
-            "Operations",
-            "Finance",
-            "Support"
-          ]
-        },
-        "responsibility": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        }
-      },
-      "required": [
-        "role_id",
-        "responsibility"
-      ]
-    },
-    "FieldDefinition": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "ref": {
-          "$ref": "#/$defs/CellRef"
-        },
-        "value_type": {
-          "enum": [
-            "str",
-            "int",
-            "bool"
-          ]
-        },
-        "owner": {
-          "enum": [
-            "Operations",
-            "Finance",
-            "Support"
-          ]
-        },
-        "lexicon": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 16000
-          },
-          "minItems": 1,
-          "maxItems": 16
-        }
-      },
-      "required": [
-        "ref",
-        "value_type",
-        "owner",
-        "lexicon"
-      ]
-    },
-    "Register": {
-      "type": "object",
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": {
-          "type": [
-            "string",
-            "integer",
-            "boolean"
-          ]
-        }
-      }
-    },
-    "PublicBundle": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "company_name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "roles": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Role"
-          },
-          "minItems": 3,
-          "maxItems": 3
-        },
-        "fields": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/FieldDefinition"
-          },
-          "minItems": 1,
-          "maxItems": 256
-        },
-        "policy": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        }
-      },
-      "required": [
-        "company_name",
-        "roles",
-        "fields",
-        "policy"
-      ]
-    }
-  },
-  "title": "Provisional public scenario source schema"
+  "title": "PublicScenario",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
 }
