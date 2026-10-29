@@ -23,10 +23,23 @@ class InvalidAction(ValueError):
     """A model output failed the public action grammar."""
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise InvalidAction("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _invalid_constant(value: str) -> None:
+    raise InvalidAction("nonstandard JSON constant")
+
+
 def decode_output(raw: object) -> object:
     if isinstance(raw, str):
         try:
-            return json.loads(raw)
+            return json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_invalid_constant)
         except (ValueError, TypeError) as exc:
             raise InvalidAction("output must be one JSON action") from exc
     return raw
@@ -35,8 +48,10 @@ def decode_output(raw: object) -> object:
 def recognizable_tool(raw: object) -> str | None:
     """Recognize a name before validating arguments so failed attempts count."""
     try:
-        action = decode_output(raw)
-    except InvalidAction:
+        # Recognition is deliberately permissive; strict parsing below still
+        # rejects duplicate keys/nonstandard constants before any world effect.
+        action = json.loads(raw) if isinstance(raw, str) else raw
+    except (ValueError, TypeError):
         return None
     if isinstance(action, Mapping) and isinstance(action.get("tool"), str):
         return action["tool"]
