@@ -28,7 +28,9 @@ def _roles(value: Any) -> list[tuple[str, str]]:
         if not isinstance(role_id, str) or not role_id or role_id in seen:
             continue
         seen.add(role_id)
-        topics = role.get("topics", role.get("responsibilities", "requirements"))
+        topics = role.get(
+            "topics", role.get("responsibilities", role.get("responsibility", "requirements"))
+        )
         if isinstance(topics, list):
             topic_text = ", ".join(item for item in topics if isinstance(item, str))
         else:
@@ -56,7 +58,8 @@ class AskAllPublicAgent(PublicReference):
         replies = obs.get("replies", [])
         if isinstance(replies, list):
             for reply in replies[self._reply_cursor:]:
-                if isinstance(reply, Mapping) and reply.get("tool") == "ask":
+                if isinstance(reply, Mapping) and (reply.get("tool") == "ask" or
+                        {"receipt_id", "role_id", "text"} <= reply.keys()):
                     self._intents.extend(structured_edits(reply.get("text"), "suggested_edits"))
             self._reply_cursor = len(replies)
         if self._role_queue:
