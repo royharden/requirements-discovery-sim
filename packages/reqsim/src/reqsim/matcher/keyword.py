@@ -4,6 +4,8 @@ from .port import LexicalMatcher, tokenize
 
 
 class KeywordMatcher(LexicalMatcher):
+    algorithm = "keyword"
+
     def score(self, role_id: str, question: str) -> tuple[tuple[str, float], ...]:
         query = set(tokenize(question, self.config))
         scores = []

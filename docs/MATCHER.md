@@ -1,7 +1,8 @@
 # Scripted stakeholders and matcher
 
-Construction source only; runtime unverified. No matcher measurements or floor
-passes exist. G0/G1/G2 and custodian/verifier appointments remain pending.
+Local NORMAL-mode validation now covers matcher arithmetic, broker disclosure
+rules and adapters, metrics, diagnostics and the authored dev corpus. G0/G1/G2,
+held-out validation and custodian/verifier appointments remain pending.
 
 `reqsim.matcher` exports `MatcherConfig`, `MatchDocument`, `BM25Matcher`,
 `KeywordMatcher`, `MatchSelection`, and `tokenize`. Documents contain only the
@@ -9,9 +10,29 @@ owner's topic tags and trigger examples, never hidden answer text. BM25 uses
 positive Robertson IDF `log(1+(N-df+.5)/(df+.5))`, k1=1.5, b=.75, unique
 normalized query terms and per-owner corpus lengths/document frequencies.
 Keyword baseline counts distinct shared tokens. Stable score ties sort by fact
-ID. Both defaults use provisional threshold .5; these are unmeasured settings
-to tune on dev and freeze before any sealed admission. Config hashes include
-normalization, tokenizer version, stopwords, scoring and question limit.
+ID. Version `matcher-v2-dev` uses base threshold .5, overridden for BM25 Finance
+at .6 and Support at 1.8, and keyword Finance/Operations at 2 and Support at 3.
+Other roles retain the base threshold. Overrides are validated, canonicalized,
+immutable and included in the config hash, alongside normalization, tokenizer
+version, stopwords, scoring and question limit. These are dev-tuned provisional
+settings, not a sealed admission freeze. Explicit `role_thresholds=()` restores
+the single-threshold behavior; scores and the two-fact union cap are unchanged.
+
+On the 144 unchanged authored dev questions (96 gold facts; 48 gold-empty
+questions), the original .5 settings failed: BM25 TP=94/FP=36/FN=2,
+wrong-fact=36/130 and gold-empty false-reveal=16/48; keyword TP=96/FP=62/FN=0,
+wrong-fact=62/158 and gold-empty false-reveal=38/48. Dev-only threshold exploration
+kept all gold and floors intact. Tuned BM25 gives TP=84/FP=0/FN=12 (recall .875),
+keyword TP=86/FP=0/FN=10 (recall .8958333333333334); each has 0/48 gold-empty
+false reveals and zero owner errors. Both meet overall .85/.02/.05 dev floors.
+All losses remain visible by category, including Support paraphrase abstentions;
+category-specific recall does not become an overall or study acceptance claim.
+No generalization, semantic correctness or held-out performance is established.
+
+Reproduce with `python tests/d3/measure_dev.py --out <new local JSON file>`.
+`--legacy` reproduces the failed v1 global threshold and exits 2 on failed floors.
+The output pins every consumed dev file and exact config, retains per-question
+diagnostic deltas and raw denominators; it never reads a sealed directory.
 
 NFKC/casefold and ASCII word tokens are fixed by normalization version
 `nfkc-casefold-ascii-word-v1`. Punctuation, semicolons, newlines, question marks
@@ -99,11 +120,11 @@ disclosed and redundant fact IDs, eligibility and receipt resolution for the
 scorer. Both receipt resolvers are trusted-only. Neither state, fact objects, matcher
 scores nor private events may enter Observation or provider messages.
 
-Static construction review cannot establish isolation or determinism at runtime.
-Deferred checks include hand-calculated BM25 arithmetic, direct/follow-up/timed/
-conflict cases, owner errors, off-topic and injection strings, overfull multipart
-asks, repeat hashes, per-episode reset, D1 adapter conformance, D2 controller
-integration, matcher floors and sealed-data admission. No held-out data was
+Focused tests under `tests/d3/` cover hand-calculated BM25, owner isolation,
+direct/follow-up/timed/conflict cases, off-topic and injection strings, overfull
+multipart asks, config hashes, per-episode receipts/reset, D1 dev adapter inputs,
+D2 controller Observation projection and dev floors. Sealed admission, independent
+verification and real-agent measurement remain unexecuted. No held-out data was
 authored or accessed for this implementation.
 
 Integrated D1 contract input (INTEGRATION-R3): `docs/CONTRACTS.md` at
@@ -142,4 +163,5 @@ per-question withheld opportunities and facts withheld over each episode. It
 never replays an adaptive agent, changes a final register, adjusts outcomes or
 removes failures. Every output is labelled "restricted diagnostic, not an
 adaptive bound" and adaptive oracle remains NOT_RUN. Gold authoring, custody,
-relabel execution and all measurement remain deferred.
+custodian relabel execution and held-out measurement remain deferred. Synthetic
+controls exercise the diagnostics without pretending to supply those engagements.

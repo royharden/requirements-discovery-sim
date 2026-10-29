@@ -7,6 +7,8 @@ from .port import LexicalMatcher, tokenize
 
 
 class BM25Matcher(LexicalMatcher):
+    algorithm = "bm25"
+
     def score(self, role_id: str, question: str) -> tuple[tuple[str, float], ...]:
         documents = tuple(d for d in self.documents if d.owner_role == role_id)
         if not documents:

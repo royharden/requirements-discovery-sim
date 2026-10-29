@@ -15,12 +15,19 @@ from typing import Protocol, Sequence
 class MatcherConfig:
     """Provisional dev-only settings. Thresholds require dev measurement before freeze."""
 
-    version: str = "matcher-v1"
+    version: str = "matcher-v2-dev"
     normalization: str = "nfkc-casefold-ascii-word-v1"
     stopwords: tuple[str, ...] = ("a", "an", "the", "is", "are", "what", "which", "please")
     k1: float = 1.5
     b: float = 0.75
     threshold: float = 0.5
+    # Tuned on authored DEV only. Every override is included in digest. Unknown
+    # roles retain the scalar threshold; explicit () restores the v1 settings.
+    role_thresholds: tuple[tuple[str, str, float], ...] = (
+        ("bm25", "Finance", 0.6), ("bm25", "Support", 1.8),
+        ("keyword", "Finance", 2.0), ("keyword", "Operations", 2.0),
+        ("keyword", "Support", 3.0),
+    )
     max_facts: int = 2
     max_question_chars: int = 4096
 
@@ -38,6 +45,20 @@ class MatcherConfig:
             raise ValueError("b must be between zero and one")
         if type(self.threshold) not in (int, float) or not math.isfinite(self.threshold) or self.threshold <= 0:
             raise ValueError("threshold must be positive and finite")
+        overrides = []
+        seen = set()
+        for row in self.role_thresholds:
+            if not isinstance(row, (tuple, list)) or len(row) != 3:
+                raise ValueError("role thresholds require algorithm, role and positive score")
+            algorithm, role, threshold = row
+            if (algorithm not in ("bm25", "keyword") or not isinstance(role, str) or not role
+                    or type(threshold) not in (int, float) or not math.isfinite(threshold) or threshold <= 0):
+                raise ValueError("invalid role threshold")
+            if (algorithm, role) in seen:
+                raise ValueError("duplicate role threshold")
+            seen.add((algorithm, role))
+            overrides.append((algorithm, role, float(threshold)))
+        object.__setattr__(self, "role_thresholds", tuple(sorted(overrides)))
         if self.max_facts != 2 or type(self.max_question_chars) is not int or self.max_question_chars < 1:
             raise ValueError("two-fact cap and positive question limit required")
 
@@ -45,6 +66,10 @@ class MatcherConfig:
     def digest(self) -> str:
         raw = json.dumps(asdict(self), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def threshold_for(self, algorithm: str, role_id: str) -> float:
+        return next((score for method, role, score in self.role_thresholds
+                     if method == algorithm and role == role_id), self.threshold)
 
 
 def tokenize(text: str, config: MatcherConfig | None = None) -> tuple[str, ...]:
@@ -84,6 +109,8 @@ class Matcher(Protocol):
 class LexicalMatcher:
     """Owner-scoped corpus. Subclasses implement scores, never cross-owner search."""
 
+    algorithm = "unspecified"
+
     def __init__(self, documents: Sequence[MatchDocument], config: MatcherConfig | None = None):
         self.config = config or MatcherConfig()
         docs = tuple(documents)
@@ -104,7 +131,7 @@ class LexicalMatcher:
             # All above-threshold candidates count toward the cap. Do not truncate
             # before detecting an overfull question, including within one part.
             for fact_id, score in self.score(role_id, part):
-                if score >= self.config.threshold:
+                if score >= self.config.threshold_for(self.algorithm, role_id):
                     best[fact_id] = max(best.get(fact_id, 0.0), score)
         ranked = tuple(sorted(best.items(), key=lambda item: (-item[1], item[0])))
         if len(ranked) > self.config.max_facts:
