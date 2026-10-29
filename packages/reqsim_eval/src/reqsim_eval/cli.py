@@ -2,14 +2,28 @@
 from __future__ import annotations
 
 import argparse
-import importlib
 import json
 import sys
-from pathlib import Path
+from dataclasses import asdict
+from pathlib import Path, PurePosixPath
+
+
+def _unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def _finite(value):
+    raise ValueError(f"nonfinite JSON constant: {value}")
 
 
 def _read(path: str):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(Path(path).read_text(encoding="utf-8"),
+                      object_pairs_hook=_unique, parse_constant=_finite)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,9 +43,22 @@ def main(argv: list[str] | None = None) -> int:
     corpus.add_argument("--questions", required=True)
     corpus.add_argument("--witnesses", required=True)
     corpus.add_argument("--exceptions")
-    for command in ("eval", "report", "verify", "relabel-export", "relabel-import"):
+    for command in ("eval", "metrics"):
         child = sub.add_parser(command)
-        child.add_argument("arguments", nargs=argparse.REMAINDER)
+        child.add_argument("input", help="explicit D4 slots/grades JSON")
+        child.add_argument("--bootstrap-seed", type=int, default=2201)
+    report = sub.add_parser("report")
+    report.add_argument("input", help="explicit frozen D3 report bundle JSON")
+    report.add_argument("--output", required=True, help="new report directory; never overwrite")
+    report.add_argument("--readme", help="optional README with explicit metric markers")
+    report.add_argument("--expected-numbers", help="explicit string-to-string metric map")
+    verify = sub.add_parser("verify")
+    verify.add_argument("root", help="explicit immutable bundle directory")
+    verify.add_argument("--manifest-name", default="MANIFEST.sha256")
+    # Relabeling needs an appointed labeling workflow and private-map custody.
+    # Keep these advertised commands as explicit refusals until that grant exists.
+    for command in ("relabel-export", "relabel-import"):
+        sub.add_parser(command)
     args = parser.parse_args(argv)
     try:
         if args.command == "lint-corpus":
@@ -75,15 +102,41 @@ def main(argv: list[str] | None = None) -> int:
                 output = grade(spec.register_before, final, spec)
             print(json.dumps(output, sort_keys=True, ensure_ascii=False))
             return 0
-        # Reconciled owner entrypoints must be explicit; absence is never success.
-        modules = {"eval": "reqsim_eval.metrics.cli", "report": "reqsim_eval.report.cli",
-                   "verify": "reqsim_eval.integrity", "relabel-export": "reqsim_eval.diagnostics.cli",
-                   "relabel-import": "reqsim_eval.diagnostics.cli"}
-        module = importlib.import_module(modules[args.command])
-        handler = getattr(module, "cli_main", None)
-        if handler is None:
-            raise ValueError(f"{args.command} CLI seam pending owner reconciliation")
-        return int(handler(args.command, args.arguments))
+        if args.command in ("eval", "metrics"):
+            from reqsim_eval.runner.metrics import metrics_main
+            return metrics_main([args.input, "--bootstrap-seed", str(args.bootstrap_seed)])
+        if args.command == "report":
+            from reqsim_eval.report import load_export, render_reports, write_reports, check_readme_numbers
+            if bool(args.readme) != bool(args.expected_numbers):
+                raise ValueError("--readme and --expected-numbers must be supplied together")
+            if args.readme:
+                expected = _read(args.expected_numbers)
+                if not isinstance(expected, dict) or any(
+                    not isinstance(key, str) or not isinstance(value, str)
+                    for key, value in expected.items()
+                ):
+                    raise ValueError("expected numbers must be an explicit string-to-string map")
+                issues = check_readme_numbers(Path(args.readme).read_text(encoding="utf-8"), expected)
+                if issues:
+                    print(json.dumps({"issues": issues, "command": "report"}, sort_keys=True))
+                    return 1
+            outputs = write_reports(render_reports(load_export(args.input)), args.output)
+            print(json.dumps({"artifacts": [str(path) for path in outputs],
+                              "runtime_validation": "NOT_ASSERTED"}, sort_keys=True))
+            return 0
+        if args.command == "verify":
+            from reqsim_eval.integrity import load_manifest, verify_manifest
+            name = args.manifest_name
+            if (not name or "\\" in name or ":" in name or PurePosixPath(name).is_absolute()
+                    or any(part in ("", ".", "..") for part in name.split("/"))
+                    or any(ord(char) < 32 for char in name)):
+                raise ValueError("manifest-name must be a safe POSIX relative path")
+            result = verify_manifest(args.root, load_manifest(Path(args.root) / name), manifest_name=name)
+            print(json.dumps({"ok": result.ok, "checked_files": result.checked_files,
+                              "issues": [asdict(issue) for issue in result.issues],
+                              "admission": "PENDING"}, sort_keys=True))
+            return 0 if result.ok else 1
+        raise ValueError(f"{args.command} unavailable: appointed relabel workflow and private-map custody required")
     except (ValueError, OSError, ImportError, TypeError) as exc:
         print(json.dumps({"error": str(exc), "command": args.command}), file=sys.stderr)
         return 2

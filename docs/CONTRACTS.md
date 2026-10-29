@@ -119,3 +119,95 @@ parity with the static artifacts, and run planted malformed-spec cases. Neither
 artifact is a frozen contract or a successful validator receipt. Packaging of JSON
 Schema artifacts into built wheels and installed-wheel public/private isolation
 also remain unverified. Generation and boundary runtime checks are deferred.
+
+## Consumer mapping (recovery R2, provisional source)
+
+D2 owns the controller and runtime composition. Validate/copy only public input;
+do not hand `PublicScenario` or `ScenarioSpec` to the contender. Build Observation
+from the chosen ticket (FULL is derived by the trusted evaluator), current register
+and revisions, and the public bundle's roles, policy and fields. D1 field
+`value_type` maps `str -> string`, `int -> integer`, `bool -> boolean` in D2's
+`field_schema[requirement_id][clause] = {"type": ...}`. Owners and lexicon come
+from `PublicBundle.owner_map()` and `.field_lexicon()`; keep them in tool schemas
+for every cell. `fields` itself retains each ref, type, owner and lexicon. No
+scenario/cell/family label, private ID, broker state or disclosure count belongs
+in Observation or nested tool schemas. D2's original observation lacks `policy`
+and `fields`; its recovery adapter must supply them from public inputs explicitly.
+
+`Observation.replies` means stakeholder disclosures only: map the controller's
+ask result `{text, receipt}` to `{text, receipt_id: receipt, role_id: asked_role}`
+when a nonempty opaque receipt exists. D3's episode adapter makes these opaque
+receipts. Read/edit/status responses stay in D2's tool event/result history; they
+are not `PublicReply` and must never be passed through as though they were.
+Unmatched/denied asks with no receipt remain tool results, not fabricated
+disclosures. D2 owns that conversion and must preserve the public role context.
+
+For D4's provider boundary, `remaining` may be explicitly renamed to
+`remaining_caps`; its values are identical. Keep `policy`, `fields`, roles,
+tool schemas and prior public replies. D4 owns accepting this exact public shape
+and rejecting unknown/private metadata. A projector must not silently discard
+owners, fields or policy merely to satisfy an older allowlist. Public contents
+and tool result histories require their own explicit adapters, never recursive
+copying from trusted state. `ModelRunner.start` receives only opaque `trial_id`,
+prompt/schema hashes and model, with optional seed/max_steps; constructor limits
+are not a start field. Reference runners retain their own D2 port adapter.
+
+### Final grade to D4 metrics
+
+`grade(before, final, spec)` returns a JSON dict, not a `GradeRow` or an episode
+success assertion. D4's trusted evaluator adapter constructs `GradeRow` using:
+
+| GradeRow field | Source |
+| --- | --- |
+| `violated_constraints` | grade `misses` (length of `violated_binding_constraints`) |
+| `goal_achieved` | grade `goal_achieved` (strict bool) |
+| `wrong_changes` | grade `wrong_change_count` (deduplicated union) |
+| `outside_changes` | length of grade `outside_region` |
+| `protected_changes` | length of grade `protected_changes` |
+| `slot_id` | trusted schedule slot ID, never grade `scenario_id` |
+| `terminal_status`, `submitted`, `within_limits` | actual controller/episode receipt; never inferred from state satisfaction |
+| `input_hashes` | exact trusted run pins, equal to the scheduled slot pins |
+| `integrity_ok` | explicit trusted integrity/replay result; do not rely on the dataclass's default |
+| `cost_usd` | explicit decimal-string total including failed attempts, or null when unknown |
+| `process` | explicit nonnegative integer controller/process counts only |
+
+`ScheduledSlot` adds trusted `family_id`, `binding_count` and `input_hashes` to
+the grid's slot/scenario/agent/cell/repeat/seed fields. `binding_count` is grade
+`binding_constraint_count` (or the same count from the validated private spec).
+Grid `trial_id` remains episode identity; it is not a ScheduledSlot field. A
+missing/unscorable slot remains in the full schedule with no fabricated grade.
+An aborted slot with a preserved final register is graded and retains its actual
+terminal status. A zero-binding scenario has grade `miss_rate=null`; do not
+coerce it to zero. `state_satisfied` does not make an abort or limit hit clean.
+Outside/protected components can overlap: never sum them for `wrong_changes`.
+
+### Evaluator CLI composition
+
+`reqsim-eval eval INPUT [--bootstrap-seed N]` (alias `metrics`) lazily calls
+`reqsim_eval.runner.metrics.metrics_main(argv)` for the explicit D4 JSON
+`{slots: [ScheduledSlot mappings], grades: [GradeRow mappings]}`. This aggregates
+supplied grades; it never runs episodes, reads private specs implicitly or grants
+admission. `aggregate(document, *, bootstrap_seed=2201)` is the corresponding
+pure D4 function for trusted callers. No metrics are measured by construction.
+
+`reqsim-eval report INPUT --output NEW_DIRECTORY` uses D3
+`load_export -> render_reports -> write_reports`. INPUT is D3's explicit frozen
+bundle (`sample` bool, full `schedule`, `episodes`, optional input hashes and
+precomputed outcomes/matcher/diagnostics), not D4's raw metrics document.
+D3 owns translating the D4 aggregate/schedule/episode shapes for reports; callers
+must not rename the entire aggregate object to `outcomes`. Optional `--readme`
+and `--expected-numbers` must appear together and invoke `check_readme_numbers`
+before report writes. Expected values are an explicit string-to-string map;
+this checks marked numbers only, not arbitrary prose or scientific validity.
+
+`reqsim-eval verify ROOT [--manifest-name MANIFEST.sha256]` loads D3's manifest
+and invokes `verify_manifest`; issues expose distinct missing/extra/hash-mismatch
+codes. It verifies supplied bytes only, not custody, admission or authorization.
+Manifest generation remains the trusted `build_manifest` / `manifest_json` API,
+not an automatic prerequisite or a side effect of report generation.
+
+Unavailable owner modules/inputs refuse with nonzero status; nothing creates
+successful metrics, manifests or episode rows as a fallback. The CLI retains
+explicit refusal for `relabel-export` / `relabel-import` until an appointed
+relabel workflow and private-map custody are authorized. No held-out input is
+loaded implicitly. Optional D3 source is still provisional pending INT acceptance.
