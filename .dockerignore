@@ -1,0 +1,11 @@
+# Deny by default. Harness stages only these explicit build inputs outside OneDrive.
+**
+!Dockerfile
+!requirements.lock
+!check_container_parity.py
+!wheels/
+!wheels/*.whl
+!inputs/
+!inputs/sample-01.json
+!inputs/sample-02.json
+!inputs/sample-03.json
