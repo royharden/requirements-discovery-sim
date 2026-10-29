@@ -179,8 +179,17 @@ rejects unknown top-level fields, renames remaining to remaining_caps and nests
 D1 fields in tool_schemas for D4's provider grammar. Owner and lexicon maps are
 retained/derived there, including legacy controller owners when fields is empty.
 Policy, register, roles and prior replies survive. D4's recursive private-key
-guard remains the last pre-dispatch boundary. Controller replies are public tool
-results; this adapter does not claim they instantiate D1's narrower PublicReply.
+guard remains the last pre-dispatch boundary. Against D1's integrated recovery
+contract at 816497b4bdc48de271e2134efbf757d60661ac5e, Observation.replies contains
+stakeholder disclosures only: nonempty receipt -> receipt_id, asked role ->
+role_id, and text. Missing receipts never fabricate disclosure rows. The
+controller's separate public tool/status history stays in events and its own
+history list; an explicit `tool_schemas.public_result_history.results` envelope
+also exposes that public feedback to the runner without disguising it as
+PublicReply. This history contains controller-generated public tool results,
+never broker state or disclosure counts. The ask reference understands both
+the original tool-reply format and D1's disclosure rows. This nested history
+adapter needs later joined schema/provider execution along with the other seams.
 
 D4's `InvalidModelOutput` consumes a controller call and any recognizable ask/edit
 budget. It is always forced invalid, even if a permissive second parse would accept

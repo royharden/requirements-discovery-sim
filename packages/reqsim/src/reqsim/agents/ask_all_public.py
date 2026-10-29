@@ -58,7 +58,8 @@ class AskAllPublicAgent(PublicReference):
         replies = obs.get("replies", [])
         if isinstance(replies, list):
             for reply in replies[self._reply_cursor:]:
-                if isinstance(reply, Mapping) and reply.get("tool") == "ask":
+                if isinstance(reply, Mapping) and (reply.get("tool") == "ask" or
+                        {"receipt_id", "role_id", "text"} <= reply.keys()):
                     self._intents.extend(structured_edits(reply.get("text"), "suggested_edits"))
             self._reply_cursor = len(replies)
         if self._role_queue:

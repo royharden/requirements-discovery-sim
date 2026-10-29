@@ -46,6 +46,7 @@ class EpisodeController:
         self._broker = broker
         self._broker_state: dict = {}
         self.replies: list[dict] = []
+        self.disclosures: list[dict] = []
         self.counters = {"calls": 0, "asks": 0, "proposed_edits": 0,
                          "invalid_outputs": 0, "gate_lexicon_denials": 0,
                          "unlocking_empty_asks": 0, "denied_edits": 0,
@@ -55,10 +56,14 @@ class EpisodeController:
 
     def observation(self) -> dict:
         """Allowlist only. No cell/family, broker state, hidden ids or gold."""
+        schemas = deepcopy(self.schemas)
+        # D1 replies are disclosures only. Retain tool/status feedback under an
+        # explicitly named public history envelope, never as PublicReply rows.
+        schemas["public_result_history"] = {"results": deepcopy(self.replies)}
         return deepcopy({
             "ticket": self.ticket, "register": self.world.register(),
             "revisions": self.world.revisions(), "roles": self.roles,
-            "tool_schemas": self.schemas, "replies": self.replies,
+            "tool_schemas": schemas, "replies": self.disclosures,
             "policy": self.policy, "fields": self.fields,
             "remaining": {"calls": max(0, TOTAL_LIMIT - self.counters["calls"]),
                           "asks": max(0, ASK_LIMIT - self.counters["asks"]),
@@ -68,6 +73,10 @@ class EpisodeController:
     def _reply(self, tool: str | None, result: Mapping) -> dict:
         reply = {"tool": tool, **deepcopy(dict(result))}
         self.replies.append(reply)
+        if (tool == "ask" and isinstance(reply.get("receipt"), str) and reply["receipt"]
+                and isinstance(reply.get("role_id"), str) and isinstance(reply.get("text"), str)):
+            self.disclosures.append({"receipt_id": reply["receipt"],
+                                     "role_id": reply["role_id"], "text": reply["text"]})
         self.world.record("tool_reply", reply)
         return reply
 
