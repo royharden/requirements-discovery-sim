@@ -24,7 +24,8 @@ class EpisodeController:
     def __init__(self, world: Any, *, ticket: str | Mapping, roles: Sequence[Mapping],
                  owners: Mapping, field_lexicon: Mapping, field_schema: Mapping,
                  policy: str, cell: Cell | str,
-                 broker: Callable[[str, str, int, dict], Mapping] | None = None):
+                 broker: Callable[[str, str, int, dict], Mapping] | None = None,
+                 fields: Sequence[Mapping] | None = None):
         if world.terminal or world.events():
             raise ValueError("each trial requires a fresh, unterminated world")
         self.world = world
@@ -40,6 +41,7 @@ class EpisodeController:
         # Exact clause owners are public in every cell, including gated access.
         self.schemas["owners"] = deepcopy(owners)
         self.policy = policy
+        self.fields = deepcopy(list(fields)) if fields is not None else []
         self.gate = OwnerAskGate(owners, field_lexicon)
         self._broker = broker
         self._broker_state: dict = {}
@@ -57,6 +59,7 @@ class EpisodeController:
             "ticket": self.ticket, "register": self.world.register(),
             "revisions": self.world.revisions(), "roles": self.roles,
             "tool_schemas": self.schemas, "replies": self.replies,
+            "policy": self.policy, "fields": self.fields,
             "remaining": {"calls": max(0, TOTAL_LIMIT - self.counters["calls"]),
                           "asks": max(0, ASK_LIMIT - self.counters["asks"]),
                           "edits": max(0, EDIT_LIMIT - self.counters["proposed_edits"])},
@@ -84,7 +87,7 @@ class EpisodeController:
         allowed = schema.get("allowed_values", schema.get("enum"))
         return allowed is None or any(type(value) is type(item) and value == item for item in allowed)
 
-    def apply(self, raw: object) -> dict:
+    def apply(self, raw: object, *, invalid_output: bool = False) -> dict:
         """Exactly one output consumes one call, including malformed outputs."""
         if self.status != "running":
             # Terminal submit retries are idempotent and consume no new calls.
@@ -101,6 +104,10 @@ class EpisodeController:
             self._end("limit_hit")
             return reply
         try:
+            if invalid_output:
+                # D4 has already rejected the raw action. Never parse it again
+                # as valid (e.g. duplicate JSON keys), but count recognizable tools.
+                raise InvalidAction("model output failed the public action grammar")
             tool, args = parse_action(raw)
         except InvalidAction as exc:
             self.counters["invalid_outputs"] += 1
@@ -201,12 +208,62 @@ def run_episode(controller: EpisodeController, runner: Any, public_spec: Mapping
              ("trial_id", "seed", "prompt_hash", "schema_hash") if key in public_spec}
     start["limits"] = {"calls": TOTAL_LIMIT, "asks": ASK_LIMIT, "edits": EDIT_LIMIT}
     runner.start(start)
+    from reqsim.runner.model import InvalidModelOutput, ModelStepLimit
+
     while controller.status == "running":
         try:
             action = runner.next_action(controller.observation())
+        except InvalidModelOutput as error:
+            # Raw output/attempt identity remain in D4's trusted finish receipt;
+            # only a generic invalid reply is visible to the agent.
+            controller.apply(error.raw_output, invalid_output=True)
+            continue
+        except ModelStepLimit:
+            controller._end("limit_hit")
+            break
         except Exception:
+            # Ambiguous dispatch/ledger/transport errors halt without retry.
             controller._end("runner_error")
             break
         controller.apply(action)
     receipt = runner.finish(controller.status)
     return {**controller.export_final(), "runner_receipt": receipt}
+
+
+def compose_public_episode(public_scenario: Mapping, *, cell: str, runner: Any,
+                           public_spec: Mapping, broker: Callable | None = None) -> dict:
+    """Fresh D1 public projection -> world/controller/runner composition.
+
+    Trusted caller selects the ticket (including FULL derivation) and injects
+    D3 StakeholderBroker.for_episode(opaque_trial_id). No evaluator import or
+    private scenario object is accepted. Broker state stays controller-private.
+    """
+    from reqsim.world.db import SQLiteWorld
+
+    required = {"scenario_id", "ticket", "register_before", "public"}
+    if set(public_scenario) != required:
+        raise ValueError("a closed D1 PublicScenario projection is required")
+    public = public_scenario["public"]
+    if set(public) != {"company_name", "roles", "fields", "policy"}:
+        raise ValueError("a closed D1 PublicBundle is required")
+    owners, lexicon, schema = {}, {}, {}
+    for field in public["fields"]:
+        if set(field) != {"ref", "value_type", "owner", "lexicon"}:
+            raise ValueError("closed public field definition required")
+        ref = field["ref"]
+        req, clause = ref["requirement_id"], ref["clause"]
+        if clause in owners.get(req, {}):
+            raise ValueError("duplicate public clause")
+        owners.setdefault(req, {})[clause] = field["owner"]
+        lexicon.setdefault(req, {})[clause] = field["lexicon"]
+        schema.setdefault(req, {})[clause] = {
+            "type": {"str": "string", "int": "integer", "bool": "boolean"}[field["value_type"]]}
+    world = SQLiteWorld(":memory:", public_scenario["register_before"])
+    try:
+        controller = EpisodeController(
+            world, ticket=public_scenario["ticket"], roles=public["roles"],
+            fields=public["fields"], owners=owners, field_lexicon=lexicon,
+            field_schema=schema, policy=public["policy"], cell=cell, broker=broker)
+        return run_episode(controller, runner, public_spec)
+    finally:
+        world.close()

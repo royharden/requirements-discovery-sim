@@ -89,9 +89,11 @@ unlocking-empty-ask counter records public gate unlocks that disclosed zero fact
 Missing brokers return unavailable; exceptions terminate the trial as broker_error.
 
 `run_episode(controller, runner, public_spec)` returns final world snapshot fields
-plus status/counters and runner receipt. Public startup metadata is restricted
-to trial_id, seed, prompt_hash, schema_hash and fixed limits. `observation()`
-contains only ticket, register, revisions, roles, tool_schemas, replies, remaining.
+plus status/counters and runner receipt. Reference/fixture startup metadata uses
+trial_id, seed, prompt_hash, schema_hash and fixed limits. `ModelRunnerAdapter`
+instead selects D4's trial_id/seed/prompt_hash/schema_hash/model/max_steps grammar;
+`limits` is never passed to `ModelRunner.start`. `observation()` contains only
+ticket, register, revisions, roles, policy, fields, tool_schemas, replies, remaining.
 It never exposes controller/broker objects, cell/family labels or evaluator data.
 Agents receive detached observations and cannot apply world effects directly.
 `tool_schemas.owners` exposes the public `requirement_id -> clause -> role_id`
@@ -114,9 +116,72 @@ including a denied edit and an unlocking-empty ask, and never grades it. Output
 is labelled SAMPLE / SIMULATED, not measured research. `replay SNAPSHOT` verifies
 world effects. `export-final SNAPSHOT --out NEW_FILE` verifies the world projection
 then exclusively creates a JSON copy. Controller diagnostic metadata is retained
-but is not authenticated or checked by replay. `run` and `estimate` lazily dispatch
-to D4's `reqsim.runner.grid.cli_main` and `reqsim.runner.estimate.cli_main`; missing
-adapters fail explicitly. Command reconciliation and runtime are deferred.
+but is not authenticated or checked by replay. D2 owns option parsing for `run`
+and `estimate`; these commands lazily call the actual D4 `make_schedule`,
+`run_grid`, `Price` and `estimate` functions. There are no cli_main assumptions.
+
+`reqsim estimate --input EXPLICIT_JSON` accepts a closed object containing
+`episodes_by_model` (model to positive count), `prices` (model to
+`{input_per_million: decimal-string, output_per_million: decimal-string,
+dated_snapshot: string}`), `max_input_tokens`, `max_output_tokens`, and optional
+`steps`/`nondispatch_retries`. Missing prices refuse estimation. No lookup, network
+or monetary authority exists; unknown actual cost remains null.
+
+`reqsim run --sample-public-only --data FILE --prompt FILE --schema FILE
+--matcher FILE --protocol FILE --provider FILE --pins FILE --agent replay
+--seed 0 --out LOCAL_DIRECTORY` is an authored public sample composition.
+Additional `--agent literal|ask_all_public|random_edit` and `--repeats N` are
+supported. All resource paths are required; no cwd search or bundled-data guess.
+The pin JSON must contain data_hash/prompt_hash/schema_hash/matcher_hash/
+provider_hash/protocol_hash; each is compared with the selected file's exact bytes.
+Prompt decoding preserves newline bytes so D4's prompt hash agrees.
+
+Data is `{scenarios: [{scenario_id, cells: {FULL: PublicScenario,
+HIDDEN_NOACCESS: PublicScenario, ACCESS_FREE: PublicScenario,
+ACCESS_GATED: PublicScenario}}]}` using D1's strict public model. Paired identity,
+register and public bundle must match; the three hidden tickets must match.
+The caller supplies the explicit FULL ticket. The provider file is
+`{mode: "authored-replay", model: "SAMPLE/replay", outputs: [RAW_JSON_STRING, ...]}`;
+each slot gets fresh playback, ledger, in-memory world, controller and runner.
+References also require the explicit pinned provider configuration for provenance.
+Outputs and durable attempt journals must be under
+`%LOCALAPPDATA%/PortfolioBuilder/reqsim/`, outside OneDrive. Existing attempt
+journals refuse redispatch. D4 preserves scheduled/pending/aborted slots and halts
+on ambiguous started slots. A halted campaign returns exit status 2.
+
+This CLI sample deliberately has no private stakeholder facts or evaluator. Asks
+return unavailable unless a trusted composition injects a broker. Sample exports
+are labelled SAMPLE / SIMULATED, grade NOT_RUN, inference_allowed false. Completed
+sample slots never establish research or product acceptance. D1 schema source
+must be integrated before CLI sample execution; missing source fails explicitly.
+
+## Public and model adapters
+
+`compose_public_episode(PublicScenario-as-mapping, cell=..., runner=...,
+public_spec=..., broker=...)` is the reusable source composition, with a fresh
+world per call closed in finally. It translates D1 `public.fields` into nested
+public owners/lexicon/JSON scalar schemas and preserves the original public
+fields. A trusted evaluator-side caller selects the ticket and may inject D3's
+`StakeholderBroker.for_episode(opaque_trial_id)` callable. The callable receives
+the controller's private dict; BrokerState and disclosed_count never enter the
+observation. Runtime does not import evaluator code. Automatic private scenario
+loading, FULL derivation and trusted grading remain D1/evaluator responsibilities.
+
+`project_model_observation` explicitly selects the D1/controller public envelope,
+rejects unknown top-level fields, renames remaining to remaining_caps and nests
+D1 fields in tool_schemas for D4's provider grammar. Owner and lexicon maps are
+retained/derived there, including legacy controller owners when fields is empty.
+Policy, register, roles and prior replies survive. D4's recursive private-key
+guard remains the last pre-dispatch boundary. Controller replies are public tool
+results; this adapter does not claim they instantiate D1's narrower PublicReply.
+
+D4's `InvalidModelOutput` consumes a controller call and any recognizable ask/edit
+budget. It is always forced invalid, even if a permissive second parse would accept
+duplicate keys. Two consecutive invalids abort. Raw output and attempt ID stay in
+the trusted runner receipt, serialized as JSON data; they are never executed or
+included in the generic invalid reply. `ModelStepLimit` ends with limit_hit and
+the last valid register. Ambiguous provider/ledger errors halt as runner_error
+without retry and retain D4's ambiguous attempt diagnostics.
 
 Deferred validation: all runtime, unit/integration/replay/conformance tests;
 SQLite crash/reopen/concurrent CAS; cap boundary and invalid-output examples;
