@@ -1,0 +1,24 @@
+{
+  "notes": [
+    {
+      "reason": "Public roles, field identifiers, shared topic words and owner lexicon are deliberately common to all cells; these do not disclose a scenario's answer.",
+      "scope": "company.json, register.json, all public projections"
+    },
+    {
+      "reason": "Boolean goals, baseline numeric values and the existing_promise sentinel are public inputs, not hidden answers.",
+      "scope": "baseline register and public ticket"
+    },
+    {
+      "reason": "Sample specs are explicitly private-evaluator examples placed in a public SAMPLE source corpus; only projections may reach an agent.",
+      "scope": "public/samples/*.json; never an agent observation"
+    }
+  ],
+  "provenance": {
+    "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+    "created_date": "2026-10-29",
+    "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+    "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+    "source": "original-synthetic"
+  },
+  "status": "PROVISIONAL_AUTHOR_LEDGER_NOT_VERIFIED"
+}

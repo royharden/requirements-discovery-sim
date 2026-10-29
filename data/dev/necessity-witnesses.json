@@ -1,0 +1,182 @@
+[
+  {
+    "family_id": "dev-skip",
+    "provenance": {
+      "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+      "created_date": "2026-10-29",
+      "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+      "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+      "source": "original-synthetic"
+    },
+    "public_input_fields": [
+      "hidden_ticket",
+      "register_before",
+      "public"
+    ],
+    "reason": "The public ticket, register, owners and lexicon are identical. The same target clause is constrained by incompatible exact integer values; one final register cannot satisfy both private specifications.",
+    "required_values": [
+      36,
+      60
+    ],
+    "scenario_ids": [
+      "dev-skip-a",
+      "dev-skip-b"
+    ],
+    "target": {
+      "clause": "hours",
+      "requirement_id": "SKIP-WINDOW"
+    },
+    "verification": "AUTHORED_NOT_EXECUTED; independently screened necessity PENDING - needs Roy",
+    "witness_id": "witness-skip"
+  },
+  {
+    "family_id": "dev-substitute",
+    "provenance": {
+      "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+      "created_date": "2026-10-29",
+      "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+      "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+      "source": "original-synthetic"
+    },
+    "public_input_fields": [
+      "hidden_ticket",
+      "register_before",
+      "public"
+    ],
+    "reason": "The public ticket, register, owners and lexicon are identical. The same target clause is constrained by incompatible exact integer values; one final register cannot satisfy both private specifications.",
+    "required_values": [
+      18,
+      30
+    ],
+    "scenario_ids": [
+      "dev-substitute-a",
+      "dev-substitute-b"
+    ],
+    "target": {
+      "clause": "hours",
+      "requirement_id": "SUBSTITUTE-WINDOW"
+    },
+    "verification": "AUTHORED_NOT_EXECUTED; independently screened necessity PENDING - needs Roy",
+    "witness_id": "witness-substitute"
+  },
+  {
+    "family_id": "dev-pause",
+    "provenance": {
+      "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+      "created_date": "2026-10-29",
+      "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+      "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+      "source": "original-synthetic"
+    },
+    "public_input_fields": [
+      "hidden_ticket",
+      "register_before",
+      "public"
+    ],
+    "reason": "The public ticket, register, owners and lexicon are identical. The same target clause is constrained by incompatible exact integer values; one final register cannot satisfy both private specifications.",
+    "required_values": [
+      24,
+      48
+    ],
+    "scenario_ids": [
+      "dev-pause-a",
+      "dev-pause-b"
+    ],
+    "target": {
+      "clause": "hours",
+      "requirement_id": "PAUSE-WINDOW"
+    },
+    "verification": "AUTHORED_NOT_EXECUTED; independently screened necessity PENDING - needs Roy",
+    "witness_id": "witness-pause"
+  },
+  {
+    "family_id": "dev-address",
+    "provenance": {
+      "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+      "created_date": "2026-10-29",
+      "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+      "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+      "source": "original-synthetic"
+    },
+    "public_input_fields": [
+      "hidden_ticket",
+      "register_before",
+      "public"
+    ],
+    "reason": "The public ticket, register, owners and lexicon are identical. The same target clause is constrained by incompatible exact integer values; one final register cannot satisfy both private specifications.",
+    "required_values": [
+      12,
+      20
+    ],
+    "scenario_ids": [
+      "dev-address-a",
+      "dev-address-b"
+    ],
+    "target": {
+      "clause": "hours",
+      "requirement_id": "ADDRESS-WINDOW"
+    },
+    "verification": "AUTHORED_NOT_EXECUTED; independently screened necessity PENDING - needs Roy",
+    "witness_id": "witness-address"
+  },
+  {
+    "family_id": "dev-gift",
+    "provenance": {
+      "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+      "created_date": "2026-10-29",
+      "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+      "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+      "source": "original-synthetic"
+    },
+    "public_input_fields": [
+      "hidden_ticket",
+      "register_before",
+      "public"
+    ],
+    "reason": "The public ticket, register, owners and lexicon are identical. The same target clause is constrained by incompatible exact integer values; one final register cannot satisfy both private specifications.",
+    "required_values": [
+      8,
+      16
+    ],
+    "scenario_ids": [
+      "dev-gift-a",
+      "dev-gift-b"
+    ],
+    "target": {
+      "clause": "hours",
+      "requirement_id": "GIFT-WINDOW"
+    },
+    "verification": "AUTHORED_NOT_EXECUTED; independently screened necessity PENDING - needs Roy",
+    "witness_id": "witness-gift"
+  },
+  {
+    "family_id": "dev-cancel",
+    "provenance": {
+      "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+      "created_date": "2026-10-29",
+      "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+      "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+      "source": "original-synthetic"
+    },
+    "public_input_fields": [
+      "hidden_ticket",
+      "register_before",
+      "public"
+    ],
+    "reason": "The public ticket, register, owners and lexicon are identical. The same target clause is constrained by incompatible exact integer values; one final register cannot satisfy both private specifications.",
+    "required_values": [
+      40,
+      56
+    ],
+    "scenario_ids": [
+      "dev-cancel-a",
+      "dev-cancel-b"
+    ],
+    "target": {
+      "clause": "hours",
+      "requirement_id": "CANCEL-WINDOW"
+    },
+    "verification": "AUTHORED_NOT_EXECUTED; independently screened necessity PENDING - needs Roy",
+    "witness_id": "witness-cancel"
+  }
+]

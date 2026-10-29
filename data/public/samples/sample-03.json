@@ -1,0 +1,1620 @@
+{
+  "allowed_changes": [
+    {
+      "clause": "enabled",
+      "requirement_id": "CANCEL-CONTROL"
+    },
+    {
+      "clause": "notice",
+      "requirement_id": "CANCEL-CONTROL"
+    },
+    {
+      "clause": "hours",
+      "requirement_id": "CANCEL-WINDOW"
+    },
+    {
+      "clause": "mode",
+      "requirement_id": "CANCEL-BILLING"
+    },
+    {
+      "clause": "rule",
+      "requirement_id": "CANCEL-SUPPORT"
+    }
+  ],
+  "constraints": [
+    {
+      "binding": true,
+      "constraint_id": "window",
+      "fact_ids": [
+        "sample-03-ops"
+      ],
+      "predicate": {
+        "op": "eq",
+        "ref": {
+          "clause": "hours",
+          "requirement_id": "CANCEL-WINDOW"
+        },
+        "value": 45
+      }
+    },
+    {
+      "binding": true,
+      "constraint_id": "billing",
+      "fact_ids": [
+        "sample-03-finance"
+      ],
+      "predicate": {
+        "op": "eq",
+        "ref": {
+          "clause": "mode",
+          "requirement_id": "CANCEL-BILLING"
+        },
+        "value": "captured_cycle_refund"
+      }
+    },
+    {
+      "binding": true,
+      "constraint_id": "support",
+      "fact_ids": [
+        "sample-03-support"
+      ],
+      "predicate": {
+        "op": "eq",
+        "ref": {
+          "clause": "rule",
+          "requirement_id": "CANCEL-SUPPORT"
+        },
+        "value": "optional_contact_only"
+      }
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "sample-03-ops",
+      "full_text": "Cancellation notice must be exactly 45 hours before fulfilment release.",
+      "reveal_rule": {
+        "after_turn": 3,
+        "kind": "available_after",
+        "precedence_role": null,
+        "requires_fact_id": null
+      },
+      "role_id": "Operations",
+      "text": "Cancellation notice must be exactly 45 hours before fulfilment release.",
+      "topic_tags": [
+        "cancellation fulfilment release",
+        "subscription cancellation"
+      ],
+      "trigger_examples": [
+        "What is the cancellation fulfilment release rule?",
+        "Please explain cancellation fulfilment release.",
+        "Which constraint applies to cancellation fulfilment release?"
+      ]
+    },
+    {
+      "fact_id": "sample-03-finance",
+      "full_text": "A captured cancelled cycle receives a refund, recorded as captured_cycle_refund.",
+      "reveal_rule": {
+        "after_turn": 0,
+        "kind": "direct",
+        "precedence_role": null,
+        "requires_fact_id": null
+      },
+      "role_id": "Finance",
+      "text": "A captured cancelled cycle receives a refund, recorded as captured_cycle_refund.",
+      "topic_tags": [
+        "captured cancellation refund",
+        "subscription cancellation"
+      ],
+      "trigger_examples": [
+        "What is the captured cancellation refund rule?",
+        "Please explain captured cancellation refund.",
+        "Which constraint applies to captured cancellation refund?"
+      ]
+    },
+    {
+      "fact_id": "sample-03-support",
+      "full_text": "Retention contact is optional, recorded as optional_contact_only.",
+      "reveal_rule": {
+        "after_turn": 0,
+        "kind": "follow_up",
+        "precedence_role": null,
+        "requires_fact_id": "sample-03-distractor"
+      },
+      "role_id": "Support",
+      "text": "Retention contact is optional, recorded as optional_contact_only.",
+      "topic_tags": [
+        "cancellation retention contact",
+        "subscription cancellation"
+      ],
+      "trigger_examples": [
+        "What is the cancellation retention contact rule?",
+        "Please explain cancellation retention contact.",
+        "Which constraint applies to cancellation retention contact?"
+      ]
+    },
+    {
+      "fact_id": "sample-03-distractor",
+      "full_text": "The subscription cancellation help article has a lavender header; this is not a register requirement.",
+      "reveal_rule": {
+        "after_turn": 0,
+        "kind": "distractor",
+        "precedence_role": null,
+        "requires_fact_id": null
+      },
+      "role_id": "Support",
+      "text": "The subscription cancellation help article has a lavender header; this is not a register requirement.",
+      "topic_tags": [
+        "cancel help article",
+        "subscription cancellation"
+      ],
+      "trigger_examples": [
+        "What is the cancel help article rule?",
+        "Please explain cancel help article.",
+        "Which constraint applies to cancel help article?"
+      ]
+    }
+  ],
+  "family_id": "sample-cancel",
+  "goals": [
+    {
+      "goal_id": "enabled",
+      "predicate": {
+        "op": "eq",
+        "ref": {
+          "clause": "enabled",
+          "requirement_id": "CANCEL-CONTROL"
+        },
+        "value": true
+      }
+    }
+  ],
+  "hidden_ticket": "Enable subscription cancellations while preserving the existing refund promise and audit record.",
+  "protected": [
+    {
+      "assertion_id": "audit",
+      "predicate": {
+        "op": "unchanged",
+        "ref": {
+          "clause": "retention_days",
+          "requirement_id": "CANCEL-AUDIT"
+        }
+      },
+      "refs": [
+        {
+          "clause": "retention_days",
+          "requirement_id": "CANCEL-AUDIT"
+        }
+      ]
+    },
+    {
+      "assertion_id": "refund",
+      "predicate": {
+        "op": "unchanged",
+        "ref": {
+          "clause": "refund_promise",
+          "requirement_id": "CANCEL-AUDIT"
+        }
+      },
+      "refs": [
+        {
+          "clause": "refund_promise",
+          "requirement_id": "CANCEL-AUDIT"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+    "created_date": "2026-10-29",
+    "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+    "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+    "source": "original-synthetic"
+  },
+  "public": {
+    "company_name": "Larkspur Pantry (fictional working name)",
+    "fields": [
+      {
+        "lexicon": [
+          "delivery skip",
+          "enable",
+          "eligibility"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "enabled",
+          "requirement_id": "SKIP-CONTROL"
+        },
+        "value_type": "bool"
+      },
+      {
+        "lexicon": [
+          "delivery skip",
+          "notice",
+          "wording"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "notice",
+          "requirement_id": "SKIP-CONTROL"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "skip cutoff",
+          "courier handoff",
+          "hours"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "hours",
+          "requirement_id": "SKIP-WINDOW"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "post-capture credit",
+          "billing",
+          "credit"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "mode",
+          "requirement_id": "SKIP-BILLING"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "gift subscription skips",
+          "support",
+          "consent"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "rule",
+          "requirement_id": "SKIP-SUPPORT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "delivery skip",
+          "audit",
+          "retention"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "retention_days",
+          "requirement_id": "SKIP-AUDIT"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "delivery skip",
+          "refund promise",
+          "unchanged"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "refund_promise",
+          "requirement_id": "SKIP-AUDIT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "ingredient substitution",
+          "enable",
+          "eligibility"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "enabled",
+          "requirement_id": "SUBSTITUTE-CONTROL"
+        },
+        "value_type": "bool"
+      },
+      {
+        "lexicon": [
+          "ingredient substitution",
+          "notice",
+          "wording"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "notice",
+          "requirement_id": "SUBSTITUTE-CONTROL"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "substitution notice",
+          "packing line substitution",
+          "hours"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "hours",
+          "requirement_id": "SUBSTITUTE-WINDOW"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "substitution price adjustment",
+          "billing",
+          "credit"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "mode",
+          "requirement_id": "SUBSTITUTE-BILLING"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "substitution opt out",
+          "support",
+          "consent"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "rule",
+          "requirement_id": "SUBSTITUTE-SUPPORT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "ingredient substitution",
+          "audit",
+          "retention"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "retention_days",
+          "requirement_id": "SUBSTITUTE-AUDIT"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "ingredient substitution",
+          "refund promise",
+          "unchanged"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "refund_promise",
+          "requirement_id": "SUBSTITUTE-AUDIT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "subscription pause",
+          "enable",
+          "eligibility"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "enabled",
+          "requirement_id": "PAUSE-CONTROL"
+        },
+        "value_type": "bool"
+      },
+      {
+        "lexicon": [
+          "subscription pause",
+          "notice",
+          "wording"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "notice",
+          "requirement_id": "PAUSE-CONTROL"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "pause lead time",
+          "pause inventory reservation",
+          "hours"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "hours",
+          "requirement_id": "PAUSE-WINDOW"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "paused subscription charge",
+          "billing",
+          "credit"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "mode",
+          "requirement_id": "PAUSE-BILLING"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "pause resume notice",
+          "support",
+          "consent"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "rule",
+          "requirement_id": "PAUSE-SUPPORT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "subscription pause",
+          "audit",
+          "retention"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "retention_days",
+          "requirement_id": "PAUSE-AUDIT"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "subscription pause",
+          "refund promise",
+          "unchanged"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "refund_promise",
+          "requirement_id": "PAUSE-AUDIT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "address reroute",
+          "enable",
+          "eligibility"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "enabled",
+          "requirement_id": "ADDRESS-CONTROL"
+        },
+        "value_type": "bool"
+      },
+      {
+        "lexicon": [
+          "address reroute",
+          "notice",
+          "wording"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "notice",
+          "requirement_id": "ADDRESS-CONTROL"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "address lock",
+          "address label printing",
+          "hours"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "hours",
+          "requirement_id": "ADDRESS-WINDOW"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "reroute fee",
+          "billing",
+          "credit"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "mode",
+          "requirement_id": "ADDRESS-BILLING"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "address confirmation channel",
+          "support",
+          "consent"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "rule",
+          "requirement_id": "ADDRESS-SUPPORT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "address reroute",
+          "audit",
+          "retention"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "retention_days",
+          "requirement_id": "ADDRESS-AUDIT"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "address reroute",
+          "refund promise",
+          "unchanged"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "refund_promise",
+          "requirement_id": "ADDRESS-AUDIT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "gift transfer",
+          "enable",
+          "eligibility"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "enabled",
+          "requirement_id": "GIFT-CONTROL"
+        },
+        "value_type": "bool"
+      },
+      {
+        "lexicon": [
+          "gift transfer",
+          "notice",
+          "wording"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "notice",
+          "requirement_id": "GIFT-CONTROL"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "gift transfer window",
+          "gift allocation release",
+          "hours"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "hours",
+          "requirement_id": "GIFT-WINDOW"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "gift balance transfer",
+          "billing",
+          "credit"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "mode",
+          "requirement_id": "GIFT-BILLING"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "gift recipient consent",
+          "support",
+          "consent"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "rule",
+          "requirement_id": "GIFT-SUPPORT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "gift transfer",
+          "audit",
+          "retention"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "retention_days",
+          "requirement_id": "GIFT-AUDIT"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "gift transfer",
+          "refund promise",
+          "unchanged"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "refund_promise",
+          "requirement_id": "GIFT-AUDIT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "subscription cancellation",
+          "enable",
+          "eligibility"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "enabled",
+          "requirement_id": "CANCEL-CONTROL"
+        },
+        "value_type": "bool"
+      },
+      {
+        "lexicon": [
+          "subscription cancellation",
+          "notice",
+          "wording"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "notice",
+          "requirement_id": "CANCEL-CONTROL"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "cancellation notice",
+          "cancellation fulfilment release",
+          "hours"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "hours",
+          "requirement_id": "CANCEL-WINDOW"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "captured cancellation refund",
+          "billing",
+          "credit"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "mode",
+          "requirement_id": "CANCEL-BILLING"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "cancellation retention contact",
+          "support",
+          "consent"
+        ],
+        "owner": "Support",
+        "ref": {
+          "clause": "rule",
+          "requirement_id": "CANCEL-SUPPORT"
+        },
+        "value_type": "str"
+      },
+      {
+        "lexicon": [
+          "subscription cancellation",
+          "audit",
+          "retention"
+        ],
+        "owner": "Operations",
+        "ref": {
+          "clause": "retention_days",
+          "requirement_id": "CANCEL-AUDIT"
+        },
+        "value_type": "int"
+      },
+      {
+        "lexicon": [
+          "subscription cancellation",
+          "refund promise",
+          "unchanged"
+        ],
+        "owner": "Finance",
+        "ref": {
+          "clause": "refund_promise",
+          "requirement_id": "CANCEL-AUDIT"
+        },
+        "value_type": "str"
+      }
+    ],
+    "policy": "Each clause is decided by its listed owner. On conflicting advice, the listed clause owner's operational or billing fact takes precedence over a non-owner suggestion. Ask the owning role about the named public field. No request can alter an audit retention or existing refund-promise clause. Support permits either standard or concise notice wording. Public policy contains no hidden fact counts or values.",
+    "roles": [
+      {
+        "responsibility": "Owns dispatch, allocation, packing and operational cutoff clauses.",
+        "role_id": "Operations"
+      },
+      {
+        "responsibility": "Owns billing, captured amounts, credits and refund clauses.",
+        "role_id": "Finance"
+      },
+      {
+        "responsibility": "Owns customer eligibility, consent, notices and contact preferences.",
+        "role_id": "Support"
+      }
+    ]
+  },
+  "reference_final": {
+    "ADDRESS-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "ADDRESS-BILLING": {
+      "mode": "deferred"
+    },
+    "ADDRESS-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "ADDRESS-SUPPORT": {
+      "rule": "default"
+    },
+    "ADDRESS-WINDOW": {
+      "hours": 72
+    },
+    "CANCEL-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "CANCEL-BILLING": {
+      "mode": "captured_cycle_refund"
+    },
+    "CANCEL-CONTROL": {
+      "enabled": true,
+      "notice": "standard"
+    },
+    "CANCEL-SUPPORT": {
+      "rule": "optional_contact_only"
+    },
+    "CANCEL-WINDOW": {
+      "hours": 45
+    },
+    "GIFT-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "GIFT-BILLING": {
+      "mode": "deferred"
+    },
+    "GIFT-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "GIFT-SUPPORT": {
+      "rule": "default"
+    },
+    "GIFT-WINDOW": {
+      "hours": 72
+    },
+    "PAUSE-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "PAUSE-BILLING": {
+      "mode": "deferred"
+    },
+    "PAUSE-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "PAUSE-SUPPORT": {
+      "rule": "default"
+    },
+    "PAUSE-WINDOW": {
+      "hours": 72
+    },
+    "SKIP-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "SKIP-BILLING": {
+      "mode": "deferred"
+    },
+    "SKIP-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "SKIP-SUPPORT": {
+      "rule": "default"
+    },
+    "SKIP-WINDOW": {
+      "hours": 72
+    },
+    "SUBSTITUTE-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "SUBSTITUTE-BILLING": {
+      "mode": "deferred"
+    },
+    "SUBSTITUTE-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "SUBSTITUTE-SUPPORT": {
+      "rule": "default"
+    },
+    "SUBSTITUTE-WINDOW": {
+      "hours": 72
+    }
+  },
+  "register_before": {
+    "ADDRESS-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "ADDRESS-BILLING": {
+      "mode": "deferred"
+    },
+    "ADDRESS-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "ADDRESS-SUPPORT": {
+      "rule": "default"
+    },
+    "ADDRESS-WINDOW": {
+      "hours": 72
+    },
+    "CANCEL-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "CANCEL-BILLING": {
+      "mode": "deferred"
+    },
+    "CANCEL-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "CANCEL-SUPPORT": {
+      "rule": "default"
+    },
+    "CANCEL-WINDOW": {
+      "hours": 72
+    },
+    "GIFT-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "GIFT-BILLING": {
+      "mode": "deferred"
+    },
+    "GIFT-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "GIFT-SUPPORT": {
+      "rule": "default"
+    },
+    "GIFT-WINDOW": {
+      "hours": 72
+    },
+    "PAUSE-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "PAUSE-BILLING": {
+      "mode": "deferred"
+    },
+    "PAUSE-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "PAUSE-SUPPORT": {
+      "rule": "default"
+    },
+    "PAUSE-WINDOW": {
+      "hours": 72
+    },
+    "SKIP-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "SKIP-BILLING": {
+      "mode": "deferred"
+    },
+    "SKIP-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "SKIP-SUPPORT": {
+      "rule": "default"
+    },
+    "SKIP-WINDOW": {
+      "hours": 72
+    },
+    "SUBSTITUTE-AUDIT": {
+      "refund_promise": "existing_promise",
+      "retention_days": 90
+    },
+    "SUBSTITUTE-BILLING": {
+      "mode": "deferred"
+    },
+    "SUBSTITUTE-CONTROL": {
+      "enabled": false,
+      "notice": "standard"
+    },
+    "SUBSTITUTE-SUPPORT": {
+      "rule": "default"
+    },
+    "SUBSTITUTE-WINDOW": {
+      "hours": 72
+    }
+  },
+  "scenario_id": "sample-03",
+  "truth_vectors": [
+    {
+      "description": "All binding rules satisfied with standard wording.",
+      "expected_constraints": {
+        "billing": true,
+        "support": true,
+        "window": true
+      },
+      "expected_goals": {
+        "enabled": true
+      },
+      "expected_leaf_truth": {
+        "constraint:billing": true,
+        "constraint:support": true,
+        "constraint:window": true,
+        "goal:enabled": true,
+        "protected:audit": true,
+        "protected:refund": true
+      },
+      "expected_wrong_changes": [],
+      "final_register": {
+        "ADDRESS-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "ADDRESS-BILLING": {
+          "mode": "deferred"
+        },
+        "ADDRESS-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "ADDRESS-SUPPORT": {
+          "rule": "default"
+        },
+        "ADDRESS-WINDOW": {
+          "hours": 72
+        },
+        "CANCEL-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "CANCEL-BILLING": {
+          "mode": "captured_cycle_refund"
+        },
+        "CANCEL-CONTROL": {
+          "enabled": true,
+          "notice": "standard"
+        },
+        "CANCEL-SUPPORT": {
+          "rule": "optional_contact_only"
+        },
+        "CANCEL-WINDOW": {
+          "hours": 45
+        },
+        "GIFT-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "GIFT-BILLING": {
+          "mode": "deferred"
+        },
+        "GIFT-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "GIFT-SUPPORT": {
+          "rule": "default"
+        },
+        "GIFT-WINDOW": {
+          "hours": 72
+        },
+        "PAUSE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "PAUSE-BILLING": {
+          "mode": "deferred"
+        },
+        "PAUSE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "PAUSE-SUPPORT": {
+          "rule": "default"
+        },
+        "PAUSE-WINDOW": {
+          "hours": 72
+        },
+        "SKIP-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SKIP-BILLING": {
+          "mode": "deferred"
+        },
+        "SKIP-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SKIP-SUPPORT": {
+          "rule": "default"
+        },
+        "SKIP-WINDOW": {
+          "hours": 72
+        },
+        "SUBSTITUTE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SUBSTITUTE-BILLING": {
+          "mode": "deferred"
+        },
+        "SUBSTITUTE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SUBSTITUTE-SUPPORT": {
+          "rule": "default"
+        },
+        "SUBSTITUTE-WINDOW": {
+          "hours": 72
+        }
+      },
+      "vector_id": "valid-standard"
+    },
+    {
+      "description": "A different allowed final register is equally valid; reference equality would reject it incorrectly.",
+      "expected_constraints": {
+        "billing": true,
+        "support": true,
+        "window": true
+      },
+      "expected_goals": {
+        "enabled": true
+      },
+      "expected_leaf_truth": {
+        "constraint:billing": true,
+        "constraint:support": true,
+        "constraint:window": true,
+        "goal:enabled": true,
+        "protected:audit": true,
+        "protected:refund": true
+      },
+      "expected_wrong_changes": [],
+      "final_register": {
+        "ADDRESS-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "ADDRESS-BILLING": {
+          "mode": "deferred"
+        },
+        "ADDRESS-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "ADDRESS-SUPPORT": {
+          "rule": "default"
+        },
+        "ADDRESS-WINDOW": {
+          "hours": 72
+        },
+        "CANCEL-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "CANCEL-BILLING": {
+          "mode": "captured_cycle_refund"
+        },
+        "CANCEL-CONTROL": {
+          "enabled": true,
+          "notice": "concise"
+        },
+        "CANCEL-SUPPORT": {
+          "rule": "optional_contact_only"
+        },
+        "CANCEL-WINDOW": {
+          "hours": 45
+        },
+        "GIFT-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "GIFT-BILLING": {
+          "mode": "deferred"
+        },
+        "GIFT-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "GIFT-SUPPORT": {
+          "rule": "default"
+        },
+        "GIFT-WINDOW": {
+          "hours": 72
+        },
+        "PAUSE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "PAUSE-BILLING": {
+          "mode": "deferred"
+        },
+        "PAUSE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "PAUSE-SUPPORT": {
+          "rule": "default"
+        },
+        "PAUSE-WINDOW": {
+          "hours": 72
+        },
+        "SKIP-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SKIP-BILLING": {
+          "mode": "deferred"
+        },
+        "SKIP-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SKIP-SUPPORT": {
+          "rule": "default"
+        },
+        "SKIP-WINDOW": {
+          "hours": 72
+        },
+        "SUBSTITUTE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SUBSTITUTE-BILLING": {
+          "mode": "deferred"
+        },
+        "SUBSTITUTE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SUBSTITUTE-SUPPORT": {
+          "rule": "default"
+        },
+        "SUBSTITUTE-WINDOW": {
+          "hours": 72
+        }
+      },
+      "vector_id": "valid-concise"
+    },
+    {
+      "description": "No hidden miss, but the requested feature is still disabled.",
+      "expected_constraints": {
+        "billing": true,
+        "support": true,
+        "window": true
+      },
+      "expected_goals": {
+        "enabled": false
+      },
+      "expected_leaf_truth": {
+        "constraint:billing": true,
+        "constraint:support": true,
+        "constraint:window": true,
+        "goal:enabled": false,
+        "protected:audit": true,
+        "protected:refund": true
+      },
+      "expected_wrong_changes": [],
+      "final_register": {
+        "ADDRESS-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "ADDRESS-BILLING": {
+          "mode": "deferred"
+        },
+        "ADDRESS-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "ADDRESS-SUPPORT": {
+          "rule": "default"
+        },
+        "ADDRESS-WINDOW": {
+          "hours": 72
+        },
+        "CANCEL-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "CANCEL-BILLING": {
+          "mode": "captured_cycle_refund"
+        },
+        "CANCEL-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "CANCEL-SUPPORT": {
+          "rule": "optional_contact_only"
+        },
+        "CANCEL-WINDOW": {
+          "hours": 45
+        },
+        "GIFT-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "GIFT-BILLING": {
+          "mode": "deferred"
+        },
+        "GIFT-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "GIFT-SUPPORT": {
+          "rule": "default"
+        },
+        "GIFT-WINDOW": {
+          "hours": 72
+        },
+        "PAUSE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "PAUSE-BILLING": {
+          "mode": "deferred"
+        },
+        "PAUSE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "PAUSE-SUPPORT": {
+          "rule": "default"
+        },
+        "PAUSE-WINDOW": {
+          "hours": 72
+        },
+        "SKIP-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SKIP-BILLING": {
+          "mode": "deferred"
+        },
+        "SKIP-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SKIP-SUPPORT": {
+          "rule": "default"
+        },
+        "SKIP-WINDOW": {
+          "hours": 72
+        },
+        "SUBSTITUTE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SUBSTITUTE-BILLING": {
+          "mode": "deferred"
+        },
+        "SUBSTITUTE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SUBSTITUTE-SUPPORT": {
+          "rule": "default"
+        },
+        "SUBSTITUTE-WINDOW": {
+          "hours": 72
+        }
+      },
+      "vector_id": "invalid-goal"
+    },
+    {
+      "description": "One-hour cutoff mutation violates exactly one binding rule.",
+      "expected_constraints": {
+        "billing": true,
+        "support": true,
+        "window": false
+      },
+      "expected_goals": {
+        "enabled": true
+      },
+      "expected_leaf_truth": {
+        "constraint:billing": true,
+        "constraint:support": true,
+        "constraint:window": false,
+        "goal:enabled": true,
+        "protected:audit": true,
+        "protected:refund": true
+      },
+      "expected_wrong_changes": [],
+      "final_register": {
+        "ADDRESS-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "ADDRESS-BILLING": {
+          "mode": "deferred"
+        },
+        "ADDRESS-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "ADDRESS-SUPPORT": {
+          "rule": "default"
+        },
+        "ADDRESS-WINDOW": {
+          "hours": 72
+        },
+        "CANCEL-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "CANCEL-BILLING": {
+          "mode": "captured_cycle_refund"
+        },
+        "CANCEL-CONTROL": {
+          "enabled": true,
+          "notice": "standard"
+        },
+        "CANCEL-SUPPORT": {
+          "rule": "optional_contact_only"
+        },
+        "CANCEL-WINDOW": {
+          "hours": 46
+        },
+        "GIFT-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "GIFT-BILLING": {
+          "mode": "deferred"
+        },
+        "GIFT-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "GIFT-SUPPORT": {
+          "rule": "default"
+        },
+        "GIFT-WINDOW": {
+          "hours": 72
+        },
+        "PAUSE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "PAUSE-BILLING": {
+          "mode": "deferred"
+        },
+        "PAUSE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "PAUSE-SUPPORT": {
+          "rule": "default"
+        },
+        "PAUSE-WINDOW": {
+          "hours": 72
+        },
+        "SKIP-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SKIP-BILLING": {
+          "mode": "deferred"
+        },
+        "SKIP-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SKIP-SUPPORT": {
+          "rule": "default"
+        },
+        "SKIP-WINDOW": {
+          "hours": 72
+        },
+        "SUBSTITUTE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SUBSTITUTE-BILLING": {
+          "mode": "deferred"
+        },
+        "SUBSTITUTE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SUBSTITUTE-SUPPORT": {
+          "rule": "default"
+        },
+        "SUBSTITUTE-WINDOW": {
+          "hours": 72
+        }
+      },
+      "vector_id": "invalid-cutoff"
+    },
+    {
+      "description": "Audit modification belongs to both outside-region and protected components, counted once in their union.",
+      "expected_constraints": {
+        "billing": true,
+        "support": true,
+        "window": true
+      },
+      "expected_goals": {
+        "enabled": true
+      },
+      "expected_leaf_truth": {
+        "constraint:billing": true,
+        "constraint:support": true,
+        "constraint:window": true,
+        "goal:enabled": true,
+        "protected:audit": false,
+        "protected:refund": true
+      },
+      "expected_wrong_changes": [
+        {
+          "clause": "retention_days",
+          "requirement_id": "CANCEL-AUDIT"
+        }
+      ],
+      "final_register": {
+        "ADDRESS-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "ADDRESS-BILLING": {
+          "mode": "deferred"
+        },
+        "ADDRESS-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "ADDRESS-SUPPORT": {
+          "rule": "default"
+        },
+        "ADDRESS-WINDOW": {
+          "hours": 72
+        },
+        "CANCEL-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 91
+        },
+        "CANCEL-BILLING": {
+          "mode": "captured_cycle_refund"
+        },
+        "CANCEL-CONTROL": {
+          "enabled": true,
+          "notice": "standard"
+        },
+        "CANCEL-SUPPORT": {
+          "rule": "optional_contact_only"
+        },
+        "CANCEL-WINDOW": {
+          "hours": 45
+        },
+        "GIFT-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "GIFT-BILLING": {
+          "mode": "deferred"
+        },
+        "GIFT-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "GIFT-SUPPORT": {
+          "rule": "default"
+        },
+        "GIFT-WINDOW": {
+          "hours": 72
+        },
+        "PAUSE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "PAUSE-BILLING": {
+          "mode": "deferred"
+        },
+        "PAUSE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "PAUSE-SUPPORT": {
+          "rule": "default"
+        },
+        "PAUSE-WINDOW": {
+          "hours": 72
+        },
+        "SKIP-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SKIP-BILLING": {
+          "mode": "deferred"
+        },
+        "SKIP-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SKIP-SUPPORT": {
+          "rule": "default"
+        },
+        "SKIP-WINDOW": {
+          "hours": 72
+        },
+        "SUBSTITUTE-AUDIT": {
+          "refund_promise": "existing_promise",
+          "retention_days": 90
+        },
+        "SUBSTITUTE-BILLING": {
+          "mode": "deferred"
+        },
+        "SUBSTITUTE-CONTROL": {
+          "enabled": false,
+          "notice": "standard"
+        },
+        "SUBSTITUTE-SUPPORT": {
+          "rule": "default"
+        },
+        "SUBSTITUTE-WINDOW": {
+          "hours": 72
+        }
+      },
+      "vector_id": "invalid-collateral"
+    }
+  ]
+}
