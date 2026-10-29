@@ -23,27 +23,80 @@ Questions are capped at 4096 characters, treated only as data, never executed.
 `reqsim.stakeholders.StakeholderBroker(facts, public_role_topics,
 public_policies=None, config=None, baseline="bm25")` is a trusted component.
 `ScriptedFact` carries fact_id, owner_role, text, topic_tags, trigger_examples,
-`DisclosureRule`, distractor. `from_mapping` is a provisional adapter, not a
-second ScenarioSpec validator; D1 owns strict source contract reconciliation.
+`DisclosureRule`, distractor. For a D1-validated private `ScenarioSpec` dump,
+the trusted caller passes `spec["facts"]` and `spec["public"]` to
+`StakeholderBroker.from_evaluator_facts(fact_rows, public_bundle)`. This converts
+only mappings and never imports `reqsim_eval` into the runtime distribution.
+`ScriptedFact.from_evaluator_mapping` requires exactly D1 Fact fields, maps
+`role_id` to internal `owner_role`, and maps `reveal_rule` as follows:
 
-Construct `BrokerState(episode_id)` for each isolated episode. Inject
-`broker.ask(role_id, text, logical_turn, state)` (also `broker(...)`) into the
-controller. It returns exactly status, text, receipt_ids and redirect_roles.
+| D1 rule | Broker eligibility |
+| --- | --- |
+| `direct` | Immediate disclosure. |
+| `follow_up` with `requires_fact_id` | A different same-owner dependency must have been disclosed on an earlier ask. Matching the dependent fact twice without that disclosure does not unlock it. |
+| `available_after` with `after_turn` | Logical turn must be at least the positive threshold. |
+| `conflict` with `precedence_role` | Named role must be in the public roster; answer names that role and appends the public policy text. |
+| `distractor` | Authored distractor text may be disclosed, but the fact is marked as distractor privately. |
+
+The D1 public role responsibility and field lexicons supply the public-only
+role-topic map. The single public `policy` text is available under each public
+role key for explicit conflict precedence. Unknown/mixed keys, duplicate
+roles/field refs, invalid dependencies, cycles, missing precedence roles and
+ambiguous rule-specific fields raise before an episode starts. This adapter is
+a fail-closed source seam, not a replacement for D1 `ScenarioSpec` validation.
+`ScriptedFact.from_mapping` retains the original internal mapping shape for
+trusted callers and dispatches D1-shaped input explicitly.
+
+For the controller's Addition 1 interface, create a fresh
+`adapter = broker.for_episode(opaque_episode_id)` for **each** isolated episode
+and inject that callable. The episode ID is a trusted opaque scope, never a
+hidden scenario/fact ID, and must be unique among episodes joined by the evaluator.
+`adapter(role_id, text, logical_turn, episode_state)` accepts the controller's
+fourth argument as an opaque object without reading or changing any fields. The
+adapter owns a fresh private `BrokerState` and must never be reused across episodes.
+It returns exactly `text: str`, `receipt: str | None`, and
+`disclosed_count: int`. The count is the number of facts actually returned on
+that ask (0..2), including repeated eligible answers. A D1 follow-up ask lacking
+its previously disclosed dependency, timed refusal, clarification or redirect
+returns count zero and receipt null.
+
+The callable and full reply belong only to the trusted controller. Observation
+must project **only text and receipt**; `adapter.public_reply(trusted_reply)`
+provides that allowlisted projection and drops the count. The adapter's non-null
+receipt is a single opaque aggregate for all 1..2 answers, hashed from a fixed
+domain label, opaque episode scope and ask sequence only. No fact IDs, answer
+text or disclosure count enter its hash. `adapter.resolve_receipt(receipt)`
+returns the private tuple of fact IDs for the trusted evaluator only. Neither
+this resolver nor adapter/state may be exposed as an agent tool or serialized
+in Observation. This adapter does not depend on the controller's state schema
+and requires no change to its four-argument broker port.
+
+The lower-level `broker.ask(role_id, text, logical_turn, BrokerState(episode_id))`
+(also `broker(...)`) remains available to trusted broker/evaluator callers and
+returns status, text, receipt_ids and redirect_roles. It is **not** the Addition 1
+controller callable. Its per-fact receipts resolve via
+`broker.resolve_receipt(receipt_id, state)`; aggregate receipts resolve through
+their episode adapter. Both private receipt maps remain episode-scoped.
+
 D2 owns total/ask caps, invalid schema accounting and NOACCESS refusal before
 broker access. Logical turns are nonnegative and strictly increasing between
-asks; elapsed wall time never affects disclosure. Matched first follow-up asks
-record an encounter without revealing; the next eligible match reveals. Timed
-rules use available_after_turn. Conflict facts cite an existing public policy
-ID and return their authored answer plus that public precedence text. Conflict
+asks; elapsed wall time never affects disclosure. Legacy internal `followup`
+facts use a prior matching encounter. D1 `follow_up` facts require a different
+same-owner fact disclosed on an earlier ask; a match alone never unlocks them.
+Timed rules use available_after_turn. Conflict facts cite a public precedence
+role or legacy policy ID and return authored text plus public precedence text. Conflict
 truth is authored and checked by D1's private spec/grader, never inferred here.
 
 Wrong-role redirects are derived only from public role-topic phrases; the
-broker never queries another owner's index. No-match and unavailable replies
+broker never queries another owner's index. Suggested public role IDs are also
+included in reply text, so the controller's text/receipt projection preserves
+the redirect without exposing redirect_roles or any private match metadata.
+No-match and unavailable replies
 contain no fact IDs, hidden counts, rule details or trigger lists. Successful
 answers contain only authored disclosure text and opaque receipt IDs derived
 from episode/ask/reply positions. The broker's private state retains selected,
 disclosed and redundant fact IDs, eligibility and receipt resolution for the
-scorer. `resolve_receipt` is trusted-only. Neither state, fact objects, matcher
+scorer. Both receipt resolvers are trusted-only. Neither state, fact objects, matcher
 scores nor private events may enter Observation or provider messages.
 
 Static construction review cannot establish isolation or determinism at runtime.

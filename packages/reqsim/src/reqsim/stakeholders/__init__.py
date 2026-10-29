@@ -1,6 +1,6 @@
-"""Trusted broker exports. Observation must contain only broker.ask() replies."""
+"""Trusted broker exports. Project adapter replies to text/receipt for Observation."""
 
-from .engine import BrokerState, ScriptedFact, StakeholderBroker
+from .engine import BrokerState, EpisodeBrokerAdapter, ScriptedFact, StakeholderBroker
 from .rules import DisclosureRule
 
-__all__ = ["BrokerState", "ScriptedFact", "StakeholderBroker", "DisclosureRule"]
+__all__ = ["BrokerState", "EpisodeBrokerAdapter", "ScriptedFact", "StakeholderBroker", "DisclosureRule"]

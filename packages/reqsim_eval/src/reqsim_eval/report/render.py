@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal, InvalidOperation, localcontext
+from decimal import (
+    Context, Decimal, DecimalException, DivisionByZero, Inexact, InvalidOperation,
+    MAX_EMAX, MIN_EMIN, Overflow, ROUND_HALF_EVEN, Rounded, Underflow,
+)
 from html import escape
 import json
 from pathlib import Path
@@ -32,7 +35,7 @@ _A_COLUMNS = (
     "miss_rate_ci95", "paired_delta_vs_noaccess", "paired_delta_ci95", "goal_rate",
     "wrong_changes_per_episode", "outside_region", "protected", "clean_success_rate",
     "pre_edit_disclosure", "asks_per_episode", "lexicon_denials", "unlocking_empty_asks",
-    "limit_hits", "cost_per_clean_success_usd", "total_usd", "input_hashes", "inference_status",
+    "limit_hits", "process_counts", "faults", "cost_per_clean_success_usd", "total_usd", "input_hashes", "inference_status",
 )
 _B_COLUMNS = (
     "matcher", "split", "category", "n", "gold_facts", "tp", "fp", "fn", "recall",
@@ -48,6 +51,22 @@ _RATE_NAMES = {
     "abstention": "abstention_rate",
 }
 _HASH = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def _cost_context(precision: int = 34, *, exact: bool = False) -> Context:
+    """Fully specified private context; never inherit ambient Decimal settings.
+
+    Totals trap any rounding. Derived division allows rounding/inexactness at 34
+    significant digits, HALF_EVEN. Use Decimal's full supported exponent range;
+    invalid operations, division by zero, overflow and underflow fail explicitly.
+    All other signal traps are disabled, and flags start empty on every context.
+    """
+    traps = [InvalidOperation, DivisionByZero, Overflow, Underflow]
+    if exact:
+        traps.extend([Inexact, Rounded])
+    return Context(prec=precision, rounding=ROUND_HALF_EVEN,
+                   Emin=MIN_EMIN, Emax=MAX_EMAX, capitals=1, clamp=0,
+                   flags=[], traps=traps)
 
 
 def _json(value: Any) -> str:
@@ -106,8 +125,10 @@ def _cost(value: Any) -> Decimal | None:
     if not isinstance(value, str):
         raise ReportInputError("cost must be a Decimal string, null or UNKNOWN")
     try:
-        parsed = Decimal(value)
-    except InvalidOperation as error:
+        # String construction is exact, regardless of context precision. An explicit
+        # invalid-input trap prevents ambient settings from turning errors into NaN.
+        parsed = Decimal(value, context=_cost_context())
+    except DecimalException as error:
         raise ReportInputError("invalid Decimal cost") from error
     if not parsed.is_finite() or parsed < 0:
         raise ReportInputError("cost must be finite and nonnegative")
@@ -126,13 +147,19 @@ def _attempt_cost(attempts: list[dict[str, Any]]) -> str | None:
 def _sum_costs(values: list[Decimal]) -> str:
     if not values:
         return "0"
-    # Enough precision for exact addition, independent of the process context.
-    precision = max(value.adjusted() for value in values) - min(
-        value.as_tuple().exponent for value in values
-    ) + len(str(len(values))) + 2
-    with localcontext() as context:
-        context.prec = max(28, precision)
-        return format(sum(values, Decimal(0)), "f")
+    # Align all input scales and allow a carry for every value: no rounded totals.
+    minimum_exponent = min(value.as_tuple().exponent for value in values)
+    precision = max(value.adjusted() for value in values) - minimum_exponent + len(str(len(values))) + 2
+    context = _cost_context(max(34, precision), exact=True)
+    try:
+        # Match the finest input scale: adding integer zero to e.g. 1E+100
+        # would otherwise discard trailing zeros and trip the Rounded trap.
+        total = Decimal((0, (0,), minimum_exponent), context=context)
+        for value in values:
+            total = context.add(total, value)
+        return format(total, "f")
+    except DecimalException as error:
+        raise ReportInputError("cost total cannot be represented exactly") from error
 
 
 def _matcher_rows(value: Any) -> list[dict[str, Any]]:
@@ -212,11 +239,14 @@ def _reconcile_costs(row: dict[str, Any], records: list[dict[str, Any]]) -> None
     elif total is None:
         row["cost_per_clean_success_usd"] = None
     else:
-        # Division may repeat: explicitly fix precision rather than inherit it.
-        with localcontext() as context:
-            context.prec = max(28, len(Decimal(total).as_tuple().digits) + 16)
-            clean_count = sum(value is True for value in successes)
-            row["cost_per_clean_success_usd"] = format(Decimal(total) / clean_count, "f")
+        context = _cost_context()
+        clean_count = sum(value is True for value in successes)
+        try:
+            quotient = context.divide(Decimal(total, context=context),
+                                      Decimal(clean_count, context=context))
+            row["cost_per_clean_success_usd"] = format(quotient, "f")
+        except DecimalException as error:
+            raise ReportInputError("derived cost cannot be represented") from error
 
 
 def _text(value: Any) -> str:
@@ -261,11 +291,13 @@ def _timeline(row: Mapping[str, Any]) -> str:
         action = action if isinstance(action, dict) else {}
         arguments = event.get("arguments", action.get("arguments", {}))
         arguments = arguments if isinstance(arguments, dict) else {}
-        requirement = event.get("requirement_id", arguments.get("requirement_id"))
-        clause = event.get("clause", arguments.get("clause"))
-        turn = event.get("logical_turn", event.get("turn"))
+        payload = event.get("payload")
+        payload = payload if isinstance(payload, dict) else {}
+        requirement = event.get("requirement_id", arguments.get("requirement_id", payload.get("requirement_id")))
+        clause = event.get("clause", arguments.get("clause", payload.get("clause")))
+        turn = event.get("logical_turn", event.get("turn", payload.get("turn")))
         state_hash = event.get("state_hash", event.get("state_hash_after", event.get("canonical_state_hash")))
-        tool = event.get("tool", action.get("tool", event.get("type", "event")))
+        tool = event.get("tool", action.get("tool", payload.get("tool", event.get("type", event.get("kind", "event")))))
         heading = (f"Event {index}: {_text(tool)} | field {_text(requirement)} / {_text(clause)}"
                    f" | logical turn {_text(turn)} | state hash {_text(state_hash)}")
         pieces.append(f"<details><summary>{escape(heading)}</summary><pre>{escape(_json(event), quote=True)}</pre></details>")
@@ -293,6 +325,8 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
         raise ReportInputError("sample must be explicitly true or false")
     schedule = _index(_rows(snapshot.get("schedule"), "schedule"), "schedule")
     episodes = _index(_rows(snapshot.get("episodes"), "episodes"), "episode")
+    if not snapshot["sample"] and any(episode.get("sample") is True for episode in episodes.values()):
+        raise ReportInputError("sample episode cannot be relabelled as non-sample results")
     if episodes.keys() - schedule.keys():
         raise ReportInputError("episode export contains unscheduled slots")
     hashes = snapshot.get("input_hashes", {})
@@ -313,9 +347,13 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
             attempt_ids.append(attempt_id)
             all_attempt_ids.add(attempt_id)
         cost = _attempt_cost(attempts)
+        grid_status = schedule[key].get("grid_status")
         recorded = {"slot_id": key, "schedule": schedule[key], "episode": episode,
                     "attempt_ids": attempt_ids, "total_usd": cost, "sample": snapshot["sample"],
-                    "input_hashes": hashes, "status": "MISSING" if episode is None else episode.get("status", "UNKNOWN")}
+                    "input_hashes": hashes, "status": "MISSING" if episode is None else episode.get("status", "UNKNOWN"),
+                    "grid_status": grid_status}
+        if "grid_export" in snapshot:
+            recorded["grid_provenance"] = {name: value for name, value in snapshot["grid_export"].items() if name != "rows"}
         records.append(recorded)
         if episode is None:
             failures.append({"slot_id": key, "scenario_id": schedule[key].get("scenario_id"),
@@ -331,21 +369,38 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
     a_rows = sorted(a_rows, key=lambda row: (not bool(row.get("reference", False)), str(row.get("agent", "")), str(row.get("cell", "")), _json(row)))
     b_rows = sorted(_matcher_rows(snapshot.get("matcher", [])), key=_json)
     c_rows = sorted(_rows(snapshot.get("diagnostics", []), "diagnostics"), key=_json)
-    cells_incomplete = sorted({_text(row["schedule"].get("cell")) for row in records if row["episode"] is None})
+    comparisons = sorted(_rows(snapshot.get("comparisons", []), "comparisons"), key=_json)
+    cells_incomplete = sorted({_text(row["schedule"].get("cell")) for row in records
+                               if row["episode"] is None or row["grid_status"] in {"pending", "started", "unscored"}})
     for row in a_rows:
         _reconcile_costs(row, records)
+        if row.get("inference_allowed") is False:
+            row["paired_delta_vs_noaccess"] = "SUPPRESSED_BY_PRODUCER"
+            row["paired_delta_ci95"] = "SUPPRESSED_BY_PRODUCER"
+            row["inference_status"] = "SUPPRESSED_BY_PRODUCER"
         if _text(row.get("cell")) in cells_incomplete or "HIDDEN_NOACCESS" in cells_incomplete:
             row["paired_delta_vs_noaccess"] = "SUPPRESSED_MISSING_SLOT"
             row["paired_delta_ci95"] = "SUPPRESSED_MISSING_SLOT"
             row["inference_status"] = "SUPPRESSED_MISSING_SLOT"
+    for pair in comparisons:
+        if pair.get("left_cell") in cells_incomplete or pair.get("right_cell") in cells_incomplete or pair.get("inference_allowed") is not True:
+            pair.update(mean_delta=None, percentile_interval=None, interval_excludes_zero=None,
+                        inference_allowed=False, report_status="SUPPRESSED_INCOMPLETE_OR_PRODUCER_REFUSAL")
+    # Retain producer metrics and every comparison with the exported slot evidence.
+    for record in records:
+        record["outcomes"] = a_rows
+        record["comparisons"] = comparisons
     warnings = {"missing_slot_cells": cells_incomplete,
                 "inference": "SUPPRESSED_FOR_INCOMPLETE_CELLS" if cells_incomplete else "NOT_ASSESSED_BY_REPORTER",
                 "costs": "UNKNOWN remains UNKNOWN; all attempts including failures retained",
                 "diagnostics": "restricted diagnostic, not an adaptive bound; outcomes never adjusted"}
     failure_columns = ("slot_id", "scenario_id", "code", "detail")
+    comparison_columns = ("agent_id", "left_cell", "right_cell", "direction", "mean_delta",
+                          "percentile_interval", "inference_allowed", "faults", "report_status")
     md = ["# Requirements Discovery Sim results", "", label, "", "Runtime validation is not asserted by this renderer.", "",
           "## Input hashes", "", _md(hashes), "", "## Reporting limitations", "", _md(warnings), "",
           "## Table A — outcomes", "", _table_md(a_rows, _A_COLUMNS),
+          "## Supplied paired comparisons (left minus right)", "", _table_md(comparisons, comparison_columns),
           "## Table B — matcher-mediated instrument measures", "", _table_md(b_rows, _B_COLUMNS),
           "## Table C — restricted diagnostics", "", _table_md(c_rows, ("diagnostic", "label", "result")),
           "## Table D — failure list", "", _table_md(failures, failure_columns),
@@ -361,6 +416,7 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
             f"<h2>Input hashes</h2><pre>{escape(_json(hashes))}</pre>",
             f"<h2>Reporting limitations</h2><pre>{escape(_json(warnings))}</pre>",
             "<h2>Table A — outcomes</h2>", _table_html(a_rows, _A_COLUMNS),
+            "<h2>Supplied paired comparisons (left minus right)</h2>", _table_html(comparisons, comparison_columns),
             "<h2>Table B — matcher-mediated instrument measures</h2>", _table_html(b_rows, _B_COLUMNS),
             "<h2>Table C — restricted diagnostics</h2>", _table_html(c_rows, ("diagnostic", "label", "result")),
             "<h2>Table D — failure list</h2>", _table_html(failures, failure_columns),
