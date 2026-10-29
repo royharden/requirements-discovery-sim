@@ -1,4 +1,4 @@
-"""Seeded legal edits sampled from public allowed values, never hidden gold."""
+"""Seeded edits from public enums or bounded type-only scalar alternatives."""
 
 import random
 from collections.abc import Mapping
@@ -6,6 +6,21 @@ from collections.abc import Mapping
 from reqsim.runner.port import AgentAction, Observation, PublicRunSpec
 
 from ._public import PatchIntent, PublicReference, edit_action
+
+
+def _scalar_alternatives(value: str | int | bool) -> tuple[str | int | bool, ...]:
+    """Use only the current public scalar; keep generated values small."""
+    if type(value) is bool:
+        return (not value,)
+    if type(value) is int:
+        lower, upper = -(2**31), 2**31 - 1
+        if value < lower or value > upper:
+            return (0,)
+        return tuple(
+            candidate for candidate in (value - 1, value + 1)
+            if lower <= candidate <= upper
+        )
+    return ("edited" if value != "edited" else "",)
 
 
 class RandomEditAgent(PublicReference):
@@ -31,6 +46,7 @@ class RandomEditAgent(PublicReference):
             return self._emit({"tool": "submit", "arguments": {}})
         schemas = obs.get("tool_schemas", {})
         fields = schemas.get("field_schema", {}) if isinstance(schemas, Mapping) else {}
+        register = obs.get("register", {})
         candidates = []
         if isinstance(fields, Mapping):
             for requirement_id, clauses in sorted(
@@ -43,9 +59,6 @@ class RandomEditAgent(PublicReference):
                 ):
                     if not isinstance(clause, str) or not isinstance(descriptor, Mapping):
                         continue
-                    allowed = descriptor.get("allowed_values", [])
-                    if not isinstance(allowed, list):
-                        continue
                     type_name = descriptor.get("type")
                     if not isinstance(type_name, str):
                         continue
@@ -56,6 +69,18 @@ class RandomEditAgent(PublicReference):
                     }.get(type_name)
                     if expected_type is None:
                         continue
+                    if "allowed_values" in descriptor or "enum" in descriptor:
+                        allowed = descriptor.get("allowed_values", descriptor.get("enum"))
+                        if not isinstance(allowed, list):
+                            continue
+                    else:
+                        row = register.get(requirement_id) if isinstance(register, Mapping) else None
+                        if not isinstance(row, Mapping) or clause not in row:
+                            continue
+                        current = row[clause]
+                        if type(current) is not expected_type:
+                            continue
+                        allowed = _scalar_alternatives(current)
                     for value in allowed:
                         if type(value) is not expected_type:
                             continue
