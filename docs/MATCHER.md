@@ -10,13 +10,16 @@ owner's topic tags and trigger examples, never hidden answer text. BM25 uses
 positive Robertson IDF `log(1+(N-df+.5)/(df+.5))`, k1=1.5, b=.75, unique
 normalized query terms and per-owner corpus lengths/document frequencies.
 Keyword baseline counts distinct shared tokens. Stable score ties sort by fact
-ID. Version `matcher-v2-dev` uses base threshold .5, overridden for BM25 Finance
+ID. Version `matcher-v3-dev` uses base threshold .5, overridden for BM25 Finance
 at .6 and Support at 1.8, and keyword Finance/Operations at 2 and Support at 3.
 Other roles retain the base threshold. Overrides are validated, canonicalized,
 immutable and included in the config hash, alongside normalization, tokenizer
 version, stopwords, scoring and question limit. These are dev-tuned provisional
 settings, not a sealed admission freeze. Explicit `role_thresholds=()` restores
-the single-threshold behavior; scores and the two-fact union cap are unchanged.
+the single-threshold behavior. The original BM25 formula, keyword unique-token
+count and two-fact union cap are unchanged. V3 adds the generic modal word `must`
+to the stopword list; V2's stopwords are otherwise retained. Normalization and
+all stopwords are part of the config hash.
 
 On the 144 unchanged authored dev questions (96 gold facts; 48 gold-empty
 questions), the original .5 settings failed: BM25 TP=94/FP=36/FN=2,
@@ -27,10 +30,24 @@ keyword TP=86/FP=0/FN=10 (recall .8958333333333334); each has 0/48 gold-empty
 false reveals and zero owner errors. Both meet overall .85/.02/.05 dev floors.
 All losses remain visible by category, including Support paraphrase abstentions;
 category-specific recall does not become an overall or study acceptance claim.
+These 144-question results describe V2 before D1's authorized corpus extension.
 No generalization, semantic correctness or held-out performance is established.
 
+After integrating accepted D1/D2 base `06c52bb6e03551e14497df8b0945a8740254d6b6`,
+there are 145 questions, 98 gold facts and 48 gold-empty questions. D1 added a
+notice fact and one positive two-fact gold question without changing earlier gold.
+Unchanged V2 produced BM25 TP=86/FP=1/FN=12; `must` shared with the notice trigger
+caused that extra reveal on the existing courier-handoff question. V3 removes
+this generic modal token (with a synthetic regression) without changing gold,
+thresholds or floors. Final V3 BM25 TP=86/FP=0/FN=12, recall86/98=.8775510204081632;
+keyword TP=88/FP=0/FN=10, recall88/98=.8979591836734694. Both have zero owner errors
+and gold-empty false reveals0/48; both overall floor checks pass. Both correctly
+return the two authored facts on `dev-skip-a-q13`. These updated counts supersede
+V2's 144-question feasibility numbers, which remain historical evidence.
+
 Reproduce with `python tests/d3/measure_dev.py --out <new local JSON file>`.
-`--legacy` reproduces the failed v1 global threshold and exits 2 on failed floors.
+`--legacy` reproduces the failed v1 global threshold and original stopwords and
+exits 2 on failed floors.
 The output pins every consumed dev file and exact config, retains per-question
 diagnostic deltas and raw denominators; it never reads a sealed directory.
 

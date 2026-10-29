@@ -43,7 +43,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--legacy", action="store_true", help="reproduce v1 global .5 threshold")
     args = parser.parse_args()
-    result = measure(Path(__file__).resolve().parents[2], MatcherConfig(version="matcher-v1", role_thresholds=()) if args.legacy else None)
+    result = measure(Path(__file__).resolve().parents[2], MatcherConfig(version="matcher-v1", role_thresholds=(), stopwords=("a", "an", "the", "is", "are", "what", "which", "please")) if args.legacy else None)
     with args.out.open("x", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, sort_keys=True)
     for name, measured in result["matchers"].items():

@@ -15,9 +15,9 @@ from typing import Protocol, Sequence
 class MatcherConfig:
     """Provisional dev-only settings. Thresholds require dev measurement before freeze."""
 
-    version: str = "matcher-v2-dev"
+    version: str = "matcher-v3-dev"
     normalization: str = "nfkc-casefold-ascii-word-v1"
-    stopwords: tuple[str, ...] = ("a", "an", "the", "is", "are", "what", "which", "please")
+    stopwords: tuple[str, ...] = ("a", "an", "the", "is", "are", "what", "which", "please", "must")
     k1: float = 1.5
     b: float = 0.75
     threshold: float = 0.5

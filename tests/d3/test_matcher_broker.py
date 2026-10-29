@@ -133,3 +133,10 @@ def test_role_thresholds_do_not_change_scores_and_are_pinned():
 def test_bad_threshold_configs_rejected(overrides):
     with pytest.raises(ValueError):
         MatcherConfig(role_thresholds=overrides)
+
+
+def test_modal_word_does_not_reveal_unrelated_fact():
+    docs = [MatchDocument("cutoff", "Operations", ("courier handoff",), ()), MatchDocument("notice", "Operations", ("skip notice wording",), ("Must the skip notice wording change?",))]
+    for matcher in (BM25Matcher(docs), KeywordMatcher(docs)):
+        assert "notice" not in matcher.match("Operations", "When must courier handoff occur?").fact_ids
+    assert "must" not in tokenize("must MUST ＭＵＳＴ")
