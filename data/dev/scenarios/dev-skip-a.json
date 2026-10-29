@@ -152,6 +152,26 @@
         "Please explain skip help article.",
         "Which constraint applies to skip help article?"
       ]
+    },
+    {
+      "fact_id": "dev-skip-a-notice",
+      "role_id": "Operations",
+      "text": "The skip notice can retain standard wording or use concise wording.",
+      "full_text": "The skip notice can retain standard wording or use concise wording.",
+      "topic_tags": [
+        "skip notice wording"
+      ],
+      "trigger_examples": [
+        "Which notice wording is permitted?",
+        "Describe the skip notice wording options.",
+        "Must the skip notice wording change?"
+      ],
+      "reveal_rule": {
+        "kind": "direct",
+        "after_turn": 0,
+        "requires_fact_id": null,
+        "precedence_role": null
+      }
     }
   ],
   "family_id": "dev-skip",

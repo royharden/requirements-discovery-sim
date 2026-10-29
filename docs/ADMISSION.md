@@ -34,3 +34,12 @@ Later checks: actual malformed-input rejection, truth-vector/mutation suite,
 two-wheel isolation, installed import graph, corpus/gold counts, leak review,
 FULL-ticket golden output, broker/controller seams, replay and per-package R
 requirements. NOT RUN during Dirty Mode. Never label source parsing as these checks.
+
+## NORMAL local validation scope
+
+Dirty Mode is OFF under M22-NORMAL-20261029/ORDER.md. D1's focused schema,
+grammar, authored-data, grader, leak/witness and evaluator CLI suite now executes
+locally; the run's pinned D1 READY receipt records results and review. Contract-v1
+freeze readiness is proposed to INT separately from custody. Local synthetic
+tests do not satisfy any G0/G1/G2 requirement. Appointed people, sealed inputs,
+independent semantic screening and product acceptance remain pending.

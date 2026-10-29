@@ -285,4 +285,14 @@ def build_full_ticket(spec: ScenarioSpec) -> str:
 
 
 def private_json_schema() -> dict:
-    return ScenarioSpec.model_json_schema()
+    # Include standalone authoring/custody contracts as well as reachable scenario
+    # definitions. These are declarations only, never a fabricated custody record.
+    from pydantic.json_schema import models_json_schema
+
+    schema = ScenarioSpec.model_json_schema()
+    _, bundle = models_json_schema([
+        (ScenarioSpec, "validation"), (GoldQuestion, "validation"),
+        (CustodyManifest, "validation"),
+    ])
+    schema["$defs"].update(bundle["$defs"])
+    return schema
