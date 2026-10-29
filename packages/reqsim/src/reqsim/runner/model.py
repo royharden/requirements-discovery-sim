@@ -26,7 +26,7 @@ class ModelStepLimit(RuntimeError):
 
 PUBLIC_OBSERVATION_KEYS = frozenset({
     "ticket", "register", "revisions", "roles", "tool_schemas", "replies",
-    "remaining_caps", "policy", "owners", "field_lexicon",
+    "remaining_caps", "policy", "fields", "owners", "field_lexicon",
 })
 PRIVATE_KEYS = frozenset({
     "cell", "cell_id", "family", "family_id", "scenario_id", "hidden_facts",
@@ -53,6 +53,30 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
             raise ValueError("duplicate JSON key")
         result[key] = value
     return result
+
+
+def project_d1_observation(observation: object) -> dict:
+    """Adapt D1 Observation.model_dump(mode='json') without evaluator imports.
+
+    Accept the exact public JSON shape, never a private spec with keys stripped.
+    Keep complete field definitions (including owner/lexicon), policy and replies.
+    The only renamed key is remaining -> remaining_caps. D2 owns construction
+    and validation of the public Observation before invoking this projector.
+    """
+    expected = {"ticket", "register", "revisions", "roles", "policy", "fields",
+                "tool_schemas", "replies", "remaining"}
+    if not isinstance(observation, Mapping) or set(observation) != expected:
+        raise ValueError("exact D1 public Observation JSON required")
+    _check_public(observation)
+    caps = observation["remaining"]
+    if (not isinstance(caps, Mapping) or set(caps) != {"calls", "asks", "edits"}
+            or any(type(caps[key]) is not int or not 0 <= caps[key] <= maximum
+                   for key, maximum in (("calls", 30), ("asks", 8), ("edits", 8)))):
+        raise ValueError("invalid public remaining caps")
+    # Snapshot nested data; caller mutations cannot change a dispatched message.
+    public = json.loads(json.dumps(dict(observation), allow_nan=False))
+    public["remaining_caps"] = public.pop("remaining")
+    return public
 
 
 class ModelRunner:
