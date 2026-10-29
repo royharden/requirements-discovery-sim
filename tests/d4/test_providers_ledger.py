@@ -180,3 +180,17 @@ def test_duplicate_or_nonfinite_ledger_json_is_never_normalized(tmp_path, termin
         stream.write(terminal + "\n")
     with pytest.raises(ValueError):
         RecordOnlyLedger(path)
+
+
+@pytest.mark.parametrize("identity", ['1e999', '123', 'true', '["trial"]'])
+def test_ledger_started_identity_refuses_non_string_and_overflow(tmp_path, identity):
+    # what_bug_this_catches: exponent overflow bypassing parse_constant and untyped plan identifiers.
+    path = tmp_path / "identity.jsonl"
+    path.write_text('{"kind":"started","attempt_id":"a","planned":'
+                    '{"attempt_id":"a","trial_id":"trial","step":0,"model":' + identity + '}}\n'
+                    '{"kind":"settled","attempt_id":"a","usage":null,"cost_usd":null,"simulated":true}\n',
+                    encoding="utf-8")
+    with pytest.raises(ValueError):
+        RecordOnlyLedger(path)
+    with pytest.raises(ValueError):
+        RecordOnlyLedger(tmp_path / "fresh.jsonl").begin(PlannedAttempt("a", 123, 0, "SAMPLE/replay"))

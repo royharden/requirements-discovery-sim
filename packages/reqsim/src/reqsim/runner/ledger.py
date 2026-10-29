@@ -70,6 +70,9 @@ class RecordOnlyLedger:
     def _validate_event(self, event: dict) -> None:
         if not isinstance(event, dict):
             raise ValueError("journal record must be an object")
+        # Python's JSON decoder can turn exponent overflow (1e999) into infinity
+        # without invoking parse_constant. Recovery must apply the write boundary too.
+        json.dumps(event, allow_nan=False)
         if event.get("kind") not in {"started", "settled", "unknown"}:
             raise ValueError("unknown journal event")
         fields = {
@@ -103,7 +106,7 @@ class RecordOnlyLedger:
             raise ValueError("unknown settlement requires reason and unknown cost")
 
     def _validate_plan(self, attempt: PlannedAttempt) -> None:
-        if not attempt.trial_id or not attempt.model:
+        if any(not isinstance(value, str) or not value for value in (attempt.trial_id, attempt.model)):
             raise ValueError("trial and model identities required")
         if type(attempt.step) is not int or attempt.step < 0:
             raise ValueError("invalid logical step")
