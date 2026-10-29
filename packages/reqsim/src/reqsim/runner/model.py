@@ -26,24 +26,94 @@ class ModelStepLimit(RuntimeError):
 
 PUBLIC_OBSERVATION_KEYS = frozenset({
     "ticket", "register", "revisions", "roles", "tool_schemas", "replies",
-    "remaining_caps", "policy", "owners", "field_lexicon",
+    "remaining_caps", "policy", "fields", "owners", "field_lexicon",
 })
 PRIVATE_KEYS = frozenset({
     "cell", "cell_id", "family", "family_id", "scenario_id", "hidden_facts",
     "fact_id", "fact_ids", "private_spec", "constraints", "goals", "gold",
     "trigger_examples", "reference_solution", "truth_vectors",
+    # Actual D1 ScenarioSpec fields and evaluator-only nested metadata.
+    "hidden_ticket", "register_before", "public", "facts", "allowed_changes",
+    "protected", "reference_final", "provenance", "full_text", "topic_tags",
+    "reveal_rule", "after_turn", "requires_fact_id", "precedence_role",
+    "constraint_id", "predicate", "binding", "goal_id", "assertion_id",
+    "vector_id", "final_register", "expected_leaf_truth", "expected_goals",
+    "expected_constraints", "expected_wrong_changes", "gold_fact_ids",
+    "previously_disclosed", "gold_question", "gold_questions",
 })
 
 
-def _check_public(value: object) -> None:
+def _declared_refs(observation: Mapping) -> set[tuple[str, str]] | None:
+    fields = observation.get("fields")
+    if fields is None and isinstance(observation.get("tool_schemas"), Mapping):
+        fields = observation["tool_schemas"].get("fields")
+    if fields is None:
+        return None
+    if not isinstance(fields, list):
+        raise ValueError("public field definitions must be a list")
+    refs = set()
+    for field in fields:
+        if not isinstance(field, Mapping) or not isinstance(field.get("ref"), Mapping):
+            raise ValueError("public field reference required")
+        ref = field["ref"]
+        key = (ref.get("requirement_id"), ref.get("clause"))
+        if not all(isinstance(part, str) and part for part in key) or key in refs:
+            raise ValueError("invalid or duplicate public field reference")
+        refs.add(key)
+    return refs
+
+
+def _check_identifier_map(
+    value: object, kind: str, declared_refs: set[tuple[str, str]] | None,
+) -> None:
+    """Allow arbitrary public field identifiers, but only with public leaf shapes.
+
+    Requirement/clause names may coincide with evaluator metadata names. These
+    maps have two identifier levels; arbitrary tool-schema objects do not.
+    """
+    if not isinstance(value, Mapping):
+        raise ValueError("public field map must be an object")
+    for requirement_id, clauses in value.items():
+        if not isinstance(clauses, Mapping):
+            raise ValueError("public field clauses must be an object")
+        for clause, leaf in clauses.items():
+            if (not isinstance(requirement_id, str) or not isinstance(clause, str)
+                    or declared_refs is not None and (requirement_id, clause) not in declared_refs):
+                raise ValueError("undeclared public field identifier")
+            if kind == "register" and type(leaf) in (str, int, bool):
+                continue
+            if kind == "revisions" and type(leaf) is int and leaf >= 0:
+                continue
+            if kind == "owners" and leaf in ("Operations", "Finance", "Support"):
+                continue
+            if kind == "field_lexicon" and isinstance(leaf, list) and all(
+                isinstance(word, str) for word in leaf
+            ):
+                continue
+            if kind == "field_schema" and isinstance(leaf, Mapping) and set(leaf) == {"type"} \
+                    and leaf["type"] in ("string", "integer", "boolean"):
+                continue
+            raise ValueError("invalid public field map leaf")
+
+
+def _check_public(
+    value: object, path: tuple[str, ...] = (),
+    declared_refs: set[tuple[str, str]] | None = None,
+) -> None:
     if isinstance(value, Mapping):
+        if not path:
+            declared_refs = _declared_refs(value)
+        if (path and path[-1] in {"register", "revisions", "owners", "field_lexicon"}
+                or path == ("tool_schemas", "field_schema")):
+            _check_identifier_map(value, path[-1], declared_refs)
+            return
         if PRIVATE_KEYS.intersection(value):
             raise ValueError("private metadata refused at provider boundary")
-        for nested in value.values():
-            _check_public(nested)
+        for key, nested in value.items():
+            _check_public(nested, (*path, key), declared_refs)
     elif isinstance(value, (list, tuple)):
         for nested in value:
-            _check_public(nested)
+            _check_public(nested, path, declared_refs)
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict:
@@ -53,6 +123,30 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
             raise ValueError("duplicate JSON key")
         result[key] = value
     return result
+
+
+def project_d1_observation(observation: object) -> dict:
+    """Adapt D1 Observation.model_dump(mode='json') without evaluator imports.
+
+    Accept the exact public JSON shape, never a private spec with keys stripped.
+    Keep complete field definitions (including owner/lexicon), policy and replies.
+    The only renamed key is remaining -> remaining_caps. D2 owns construction
+    and validation of the public Observation before invoking this projector.
+    """
+    expected = {"ticket", "register", "revisions", "roles", "policy", "fields",
+                "tool_schemas", "replies", "remaining"}
+    if not isinstance(observation, Mapping) or set(observation) != expected:
+        raise ValueError("exact D1 public Observation JSON required")
+    _check_public(observation)
+    caps = observation["remaining"]
+    if (not isinstance(caps, Mapping) or set(caps) != {"calls", "asks", "edits"}
+            or any(type(caps[key]) is not int or not 0 <= caps[key] <= maximum
+                   for key, maximum in (("calls", 30), ("asks", 8), ("edits", 8)))):
+        raise ValueError("invalid public remaining caps")
+    # Snapshot nested data; caller mutations cannot change a dispatched message.
+    public = json.loads(json.dumps(dict(observation), allow_nan=False))
+    public["remaining_caps"] = public.pop("remaining")
+    return public
 
 
 class ModelRunner:

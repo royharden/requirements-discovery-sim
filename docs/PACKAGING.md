@@ -15,12 +15,51 @@ records. Existing CLI entry points are `reqsim.cli:main` (D2) and
 Integration seams for those owners: D4 `reqsim.runner.grid.run_grid` consumes an injected
 episode runner and a frozen public schedule; `reqsim.runner.estimate.estimate` computes a
 Decimal worst-case estimate only. Evaluator metrics live under `reqsim_eval.metrics`;
-their final names/record shapes are recorded in D4's READY report and require explicit
+their names/record shapes are documented in `reqsim_eval/metrics/README.md` and require explicit
 CLI adaptation, not guessed imports. Provider paths return raw output/actions and never
 apply world effects. One `prompts/model-v1.md` must be hashed identically across cells;
 protocol labels and private metadata must not enter public observations. Resolve package
 data paths explicitly when installing wheels: the outer prompt/protocol source files are
 not silently claimed to be included in either wheel.
+
+## Explicit resources and trusted composition
+
+D1's provisional source puts the public JSON Schema at
+`reqsim/schemas/public.schema.json` and the private schema at
+`reqsim_eval/spec/scenario.schema.json`. Wheel metadata explicitly includes each
+only in its own distribution. These files are present after the authorized D1 integration; their installed
+wheel inclusion is not yet verified. Consumers may use
+`importlib.resources.files('reqsim.schemas').joinpath('public.schema.json')` (or
+the evaluator's `spec` equivalent) for schema bytes. No application import or
+resource access was executed in construction.
+
+Prompt, protocol, preregistration and sample/dev scenario data remain explicit
+external resources, outside both wheels. A caller supplies absolute paths (or
+resolves supplied paths once against its own explicit resource root), reads and
+hashes exact bytes, and passes the prompt text and pins to the runner/grid.
+No search of cwd, checkout ancestors, home directories or sibling applications;
+no installed-wheel claim that those external data files exist. Missing inputs
+must refuse. No held-out data is distributed. Preserve the single prompt bytes
+for every cell. D2 owns keyless CLI resource arguments/composition; D1 owns
+trusted evaluator resource arguments. Neither CLI may silently select a default
+sample spec or turn a missing price into zero.
+
+For a D1 `Observation`, D2 explicitly calls
+`project_d1_observation(observation.model_dump(mode='json'))` from its injected
+projector, or passes the exact already-validated JSON mapping. This projector
+renames `remaining` to `remaining_caps`, preserves `fields` with public owners
+and lexicon, policy, roles, replies and tool schemas, and refuses unknown or
+private metadata before dispatch. It does not accept a whole scenario/spec and
+strip its private keys. D2 still owns strict schema validation, terminal/invalid
+accounting and the separate `ModelRunner.start` public pins.
+
+The evaluator-only adapters in `reqsim_eval.runner.adapters` accept actual D1
+grade output and grid schedule metadata and produce D3's report bundle shape.
+See the metrics README for exact mappings and remaining D3 rendering seams.
+These are source reconciliations against integrated D1/D2/D3 master
+`cbb56097588ff4f3e9d71c2a3bfd29316c66a51d` (INTEGRATION-R4), not a joined
+runtime check or frozen contract. D3 owns `grid_report_bundle`; D4 report composition
+delegates to it rather than duplicating its schedule/status/column mappings.
 
 The following is a later validation sequence, **not commands run or currently authorized**:
 

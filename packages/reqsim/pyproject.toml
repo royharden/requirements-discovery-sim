@@ -11,3 +11,5 @@ dependencies = ["pydantic==2.11.7", "jinja2==3.1.6"]
 reqsim = "reqsim.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/reqsim"]
+[tool.hatch.build.targets.wheel.force-include]
+"src/reqsim/schemas/public.schema.json" = "reqsim/schemas/public.schema.json"
