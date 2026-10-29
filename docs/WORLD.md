@@ -94,6 +94,10 @@ to trial_id, seed, prompt_hash, schema_hash and fixed limits. `observation()`
 contains only ticket, register, revisions, roles, tool_schemas, replies, remaining.
 It never exposes controller/broker objects, cell/family labels or evaluator data.
 Agents receive detached observations and cannot apply world effects directly.
+`tool_schemas.owners` exposes the public `requirement_id -> clause -> role_id`
+map identically in every cell so agents can address the exact clause owner.
+The controller deep-copies the input map and each observation, keeping caller
+and agent mutations detached from that public projection.
 
 Reference factory `create_reference(name, seed=0)` supports literal,
 ask_all_public and random_edit only. Literal uses exact public ticket `edits`;

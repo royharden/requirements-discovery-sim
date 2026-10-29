@@ -37,6 +37,8 @@ class EpisodeController:
             raise ValueError("roles require public role_id")
         self.role_ids = {role["role_id"] for role in self.roles}
         self.schemas = tool_schemas(deepcopy(field_schema), deepcopy(field_lexicon))
+        # Exact clause owners are public in every cell, including gated access.
+        self.schemas["owners"] = deepcopy(owners)
         self.policy = policy
         self.gate = OwnerAskGate(owners, field_lexicon)
         self._broker = broker
