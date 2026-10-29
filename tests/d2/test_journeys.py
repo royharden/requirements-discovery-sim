@@ -160,3 +160,36 @@ def test_real_mock_model_invalid_output_accounting_and_startup(tmp_path):
     assert result["runner_receipt"]["steps"] == 2
     assert not result["runner_receipt"]["ambiguous_attempts"]
     assert len(ledger.path.read_text().splitlines()) == 4
+
+
+@pytest.mark.parametrize("sample", ["sample-01", "sample-02", "sample-03"])
+@pytest.mark.parametrize("cell", CELLS)
+def test_ask_all_public_sample_prose_is_completed_but_not_goal_success(sample, cell):
+    """INT smoke: campaign exit0 must not hide this reference's parser limit.
+
+    Reproduce the real trusted SAMPLE broker/FULL-ticket composition, then
+    grade the actual final state separately from terminal/controller status.
+    No report-producer success or inference flag is used as a scoring oracle.
+    """
+    from reqsim.stakeholders.engine import StakeholderBroker
+    from reqsim_eval.spec import ScenarioSpec
+    from reqsim_eval.spec.models import public_projection, build_full_ticket
+    from reqsim_eval.reqgrade.grader import grade
+
+    spec = ScenarioSpec.model_validate_json((ROOT / f"data/public/samples/{sample}.json").read_text())
+    public = public_projection(spec).model_dump(mode="json")
+    if cell == "FULL":
+        public["ticket"] = build_full_ticket(spec)
+    broker = StakeholderBroker.from_evaluator_facts(
+        [fact.model_dump(mode="json") for fact in spec.facts], spec.public.model_dump(mode="json"))
+    result = compose_public_episode(public, cell=cell, runner=create_reference("ask_all_public"),
+                                    public_spec={"trial_id": "opaque-sample-diagnostic"},
+                                    broker=broker.for_episode("opaque-sample-diagnostic"))
+    score = grade(spec.register_before, result["register"], spec)
+    assert result["status"] == "submitted" and result["terminal"]
+    assert result["counters"]["calls"] == 4 and result["counters"]["asks"] == 3
+    assert result["counters"]["proposed_edits"] == 0
+    assert result["register"] == spec.register_before
+    assert not score["goal_achieved"] and not score["state_satisfied"]
+    assert score["misses"] == 3 and score["wrong_change_count"] == 0
+    verify_snapshot({key: result[key] for key in CORE})
