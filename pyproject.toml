@@ -3,6 +3,17 @@ name = "reqsim-workspace"
 version = "0.1.0"
 requires-python = ">=3.12"
 
+[dependency-groups]
+dev = ["pytest>=8.4,<9", "ruff>=0.14,<0.15"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
 [tool.uv]
 package = false
 

@@ -1,8 +1,7 @@
-"""Trusted SAMPLE-only composition source; activation/runtime remains unverified.
+"""Explicit keyless SAMPLE composition; no study or admission acceptance.
 
-No application work occurs on import. The explicit entrypoint below is future
-activation code, not permission to run a campaign during Dirty Mode. Private
-sample specs never cross the reference-agent observation boundary.
+No application work occurs on import. Private sample specs never cross the
+reference-agent observation boundary. Existing output directories are preserved.
 """
 from __future__ import annotations
 
@@ -13,7 +12,7 @@ import json
 from pathlib import Path
 
 
-LABEL = "SAMPLE / SIMULATED - runtime unverified - descriptive only"
+LABEL = "SAMPLE / SIMULATED - keyless execution - descriptive only"
 # Canonical JSON hashes of the original public samples at accepted cbb5609.
 # These are content pins, not runtime/schema/admission evidence.
 SAMPLE_HASHES = {
@@ -65,7 +64,7 @@ def _sample(path: str | Path) -> tuple[str, dict]:
 
 def _envelope(**values) -> dict:
     return {**values, "sample": True, "label": LABEL,
-            "runtime_validation": "NOT_RUN", "interpretation": "descriptive_only",
+            "runtime_validation": "KEYLESS_SAMPLE_EXECUTION", "interpretation": "descriptive_only",
             "admission": "PENDING"}
 
 
@@ -84,7 +83,7 @@ def run_sample_campaign(
 
     All paths are caller-supplied. Output must be a fresh directory. Raw D4 grid
     files are internal recovery journals; exported sample-*.json and D3 reports
-    carry the sample/runtime-unverified label. There is no automatic retry or
+    carry the SAMPLE/descriptive label. There is no automatic retry or
     resume; an existing output directory refuses and preserves its bytes.
     """
     # Resolve owner seams before any scenario read, directory creation or episode.
@@ -206,7 +205,7 @@ def run_sample_campaign(
     _write(directory / "sample-report-bundle.json", bundle)
     paths = write_reports(render_reports(bundle), directory / "reports")
     complete = grid["inference_allowed"] and len(grades) == len(schedule) and all(row.integrity_ok for row in grades)
-    summary = _envelope(status="COMPLETE_SAMPLE_UNVALIDATED" if complete else "HALTED_OR_UNSCORED_SAMPLE",
+    summary = _envelope(status="COMPLETE_SAMPLE_DESCRIPTIVE" if complete else "HALTED_OR_UNSCORED_SAMPLE",
                         complete=complete, planned=len(schedule), scored=len(grades),
                         input_hashes=pins, report_artifacts=[str(path) for path in paths])
     _write(directory / "sample-summary.json", summary)

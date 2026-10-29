@@ -6,9 +6,10 @@ authored facts through scripted rules and a measured question matcher. A separat
 checks a final typed requirements register for hidden-constraint misses, unmet goals and
 collateral changes.
 
-**Runtime unverified.** This is a Dirty Mode construction preview, with no measured
-research result, passed admission gate, built wheel or completed demonstration. Any
-fixture/replay output must carry `SAMPLE / SIMULATED, not measured research`.
+**NORMAL local validation; no study acceptance.** Keyless SAMPLE execution and local
+regression checks now run. Any fixture/replay output carries a SAMPLE / SIMULATED
+label. Custodian/verifier admission gates, held-out studies and publication remain
+pending. Validation commands and their scope are in [PACKAGING.md](docs/PACKAGING.md).
 
 The runtime distribution `reqsim` owns world effects, agents, providers and grid
 scheduling. The separate `reqsim_eval` distribution owns private grading, metrics and
@@ -31,8 +32,11 @@ overlap context only; no code is reused from it.
 
 Read [protocol](eval/protocol.yaml), [preregistration](eval/PREREGISTRATION.md),
 [limitations](docs/LIMITATIONS.md), [data card](docs/DATA-CARD.md) and
-[packaging/validation handoff](docs/PACKAGING.md). Dependency pins are authored inputs,
-not evidence of successful resolution. There is no fabricated lock file.
+[packaging/validation handoff](docs/PACKAGING.md). `uv.lock` is resolver-generated;
+`uv sync --locked --all-packages --python 3.12` installs the workspace and test tools.
+Run `uv run --no-sync pytest tests/d4` for provider, record-only recovery, full-slot
+grid, paired/bootstrap controls and the public SAMPLE campaign. Public sample data,
+prompt and protocol are explicit external inputs; they are not embedded in wheels.
 
 All broader owner decisions remain pending: custody and independent verification,
 held-out data, study/model selection and spending, source rights, publication and

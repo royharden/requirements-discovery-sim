@@ -55,8 +55,17 @@ class RecordOnlyLedger:
         )
 
     def _validate_event(self, event: dict) -> None:
+        if not isinstance(event, dict):
+            raise ValueError("journal record must be an object")
         if event.get("kind") not in {"started", "settled", "unknown"}:
             raise ValueError("unknown journal event")
+        fields = {
+            "started": {"kind", "attempt_id", "planned"},
+            "settled": {"kind", "attempt_id", "usage", "cost_usd", "simulated"},
+            "unknown": {"kind", "attempt_id", "reason", "cost_usd"},
+        }
+        if set(event) != fields[event["kind"]]:
+            raise ValueError("journal event fields disagree with record-only contract")
         if not isinstance(event.get("attempt_id"), str) or not event["attempt_id"]:
             raise ValueError("missing attempt identity")
         previous = self.events_for(event["attempt_id"])
@@ -70,10 +79,15 @@ class RecordOnlyLedger:
         elif len(previous) != 1 or previous[0]["kind"] != "started":
             raise ValueError("terminal record without exactly one start")
         elif event["kind"] == "settled":
+            if event["simulated"] is not True:
+                raise ValueError("record-only settlement must remain simulated")
             if event.get("usage") is not None:
                 Usage(**event["usage"])
             if event.get("cost_usd") is not None:
                 raise ValueError("record-only journal must not claim priced cost")
+        elif (event["cost_usd"] is not None or not isinstance(event["reason"], str)
+              or not event["reason"]):
+            raise ValueError("unknown settlement requires reason and unknown cost")
 
     def _validate_plan(self, attempt: PlannedAttempt) -> None:
         if not attempt.trial_id or not attempt.model:
