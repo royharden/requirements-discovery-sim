@@ -8,7 +8,7 @@
     "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
     "source": "original-synthetic"
   },
-  "question_count": 144,
+  "question_count": 145,
   "scenario_ids": [
     "dev-skip-a",
     "dev-skip-b",

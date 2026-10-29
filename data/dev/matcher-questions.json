@@ -2686,5 +2686,25 @@
     "role_id": "Operations",
     "scenario_id": "dev-cancel-b",
     "text": "At the opening turn, is cancellation fulfilment release information available?"
+  },
+  {
+    "question_id": "dev-skip-a-q13",
+    "scenario_id": "dev-skip-a",
+    "role_id": "Operations",
+    "text": "What courier handoff cutoff applies, and what wording can the skip notice use?",
+    "category": "multi_part",
+    "gold_fact_ids": [
+      "dev-skip-a-ops",
+      "dev-skip-a-notice"
+    ],
+    "logical_turn": 1,
+    "previously_disclosed": [],
+    "provenance": {
+      "source": "original-synthetic",
+      "author": "0E43_Codex_GPT-6_N20M22DL1_D1",
+      "created_date": "2026-10-29",
+      "model_assistance": "GPT-6",
+      "notes": "Original dev-only edge control; no held-out input. Licence PENDING - needs Roy."
+    }
   }
 ]
