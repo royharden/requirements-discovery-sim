@@ -1,5 +1,4 @@
 """P6 adversarial accounting, gate and public runner boundary controls."""
-from copy import deepcopy
 import json
 
 import pytest
