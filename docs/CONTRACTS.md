@@ -211,3 +211,86 @@ successful metrics, manifests or episode rows as a fallback. The CLI retains
 explicit refusal for `relabel-export` / `relabel-import` until an appointed
 relabel workflow and private-map custody are authorized. No held-out input is
 loaded implicitly. Optional D3 source is still provisional pending INT acceptance.
+
+## Trusted SAMPLE campaign (R4 source, activation NOT RUN)
+
+At R4 baseline `cbb56097588ff4f3e9d71c2a3bfd29316c66a51d`, D2 and D3 are
+accepted construction source. The earlier optional-D3 provisional qualification
+above is superseded for those integrated bytes. D4's new evaluator adapters remain
+pending integration. `reqsim_eval.runner.campaign.run_sample_campaign` is the
+single trusted SAMPLE composition entrypoint; no runtime distribution imports
+private evaluator schemas or grading code.
+
+Future command syntax (source only, **do not execute in Dirty Mode**):
+
+```text
+reqsim-eval sample-campaign --sample <explicit/sample-01.json> --output <new-output-dir> --prompt <prompt-file> --schema <public.schema.json> --protocol <protocol.yaml> [--sample <sample-02.json>] [--agent literal|ask_all_public|random_edit] [--repeats 1] [--seed 2201] [--bootstrap-seed 2201]
+```
+
+All paths are caller supplied, with no resource/cwd discovery. Exactly the three
+original public SAMPLE documents are eligible: canonical JSON hashes pinned from
+the accepted baseline reject renamed/modified dev or other documents, even with
+a sample ID. Names must be sample-01/02/03.json; duplicate IDs and obvious
+dev/heldout/held-out/sealed paths refuse before data loading. Canonical JSON pins
+ignore JSON whitespace/key order and host newline conventions; they do not imply
+schema validation or scientific acceptance. Duplicate keys/nonfinite JSON refuse.
+No dev/held-out loader or input override exists. Repeats are bounded to 1..3;
+references are only literal, ask_all_public and random_edit. No oracle, fixture
+backdoor, provider, live call or model contender is accepted.
+
+The evaluator validates ScenarioSpec, derives public_projection and FULL tickets,
+constructs make_schedule and enriches it through D4
+`runner.adapters.scheduled_slots(manifest, scenario_metadata=..., input_hashes=...)`.
+Each slot creates a fresh public reference and fresh trusted broker via D3
+`StakeholderBroker.from_evaluator_facts(...).for_episode(slot.trial_id)`. D2
+`compose_public_episode` creates/closes the fresh in-memory world/controller and
+calls `run_episode`. Only public projection data and opaque startup pins enter
+that runtime composition; private facts stay inside the trusted broker. FULL
+alone receives mechanically derived binding requirements, as defined above.
+Scenario/family/cell labels and private facts are not observations or runner
+startup metadata. The public agents retain their deliberately limited parser;
+they do not acquire a new private fact-to-edit or prose parser in this campaign.
+
+D1 grades the final exported `register` directly, including aborts. D2
+`verify_snapshot` checks the exact snapshot fields against events before explicit
+integrity/status evidence is passed to D4 `runner.adapters.grade_row`. That
+helper owns the GradeRow translation; no alternate calculation lives here.
+The campaign exports both the actual grade and `asdict(GradeRow)` plus explicit
+episode clean_success (false on integrity failure). A grading refusal preserves
+the actual final state but omits the metrics row, suppressing inference. No
+unscored row, missing slot, abort or interrupted dispatch becomes success.
+The grid keeps every schedule row and never retries an ambiguous started slot;
+this campaign requires a fresh output directory and does not automatically resume.
+
+`aggregate` computes metrics from full enriched schedule plus available grade
+rows; D3 `grid_report_bundle(grid, sample=True, input_hashes=..., metrics=...)`
+owns the report mapping, then `render_reports/write_reports` write the SAMPLE
+report. Missing D4 grade/slot helpers or D3 report adapter refuse before output
+creation. D4 helpers were inspected provisionally at successor
+`04941e218fac1feafc0be0f817517b24a5bcdcfa`; combined compatibility remains unverified
+until that owner packet is accepted/integrated and activation is authorized.
+
+Outputs are new `sample-inputs.json`, `sample-grid.json`, `sample-grades.json`,
+`sample-metrics.json`, `sample-report-bundle.json`, `sample-summary.json`, and D3
+reports. Export envelopes explicitly say SAMPLE / SIMULATED, runtime unverified,
+descriptive only, admission PENDING. D4's `internal-sample-grid/` is an internal
+recovery journal scoped by sample-inputs.json; it is not a study/result export.
+Grid/final-state and grade snapshots are preserved before aggregation/reporting,
+so those later refusals leave partial evidence. Existing directories/files refuse;
+there is no overwrite, clean, removal or retry option. The command returns nonzero
+for incomplete, unscored, integrity-failed or unavailable work. A zero exit from
+a future complete sample still means COMPLETE_SAMPLE_UNVALIDATED, not acceptance.
+
+All costs remain null/UNKNOWN, including keyless references; absent provider
+attempt evidence is not a fabricated zero-cost receipt. Data hashes cover the
+selected pinned samples, matcher_hash covers the default matcher config, and
+provider_hash identifies the public reference/parser selection (not a source-tree
+hash). Caller prompt/schema/protocol bytes are provenance pins; references do not
+consume a model prompt, dynamically apply schema files or change D2's frozen
+30/8/8 caps. These pins are not source-commit, protocol-conformance or billing
+evidence. The exact source commit belongs in the later activation receipt.
+
+Every import, model validation, DB/episode/grid/replay/grader/metric/report call
+described here is future activation source only. None ran during construction;
+all schema parity, integrated behavior, SAMPLE replay/report/campaign checks and
+G0/G1/G2 remain NOT RUN/PENDING. No study, held-out access or custody is granted.

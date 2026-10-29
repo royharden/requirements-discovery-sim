@@ -55,12 +55,31 @@ def main(argv: list[str] | None = None) -> int:
     verify = sub.add_parser("verify")
     verify.add_argument("root", help="explicit immutable bundle directory")
     verify.add_argument("--manifest-name", default="MANIFEST.sha256")
+    campaign = sub.add_parser("sample-campaign", help="SAMPLE-only keyless trusted evaluator composition")
+    campaign.add_argument("--sample", action="append", required=True, help="original sample-NN.json; repeat for multiple")
+    campaign.add_argument("--output", required=True, help="fresh SAMPLE output directory")
+    campaign.add_argument("--prompt", required=True, help="explicit resource pin; no model prompt is dispatched")
+    campaign.add_argument("--schema", required=True, help="explicit public schema artifact path")
+    campaign.add_argument("--protocol", required=True, help="explicit protocol resource path; caps stay fixed")
+    campaign.add_argument("--agent", action="append", choices=("literal", "ask_all_public", "random_edit"))
+    campaign.add_argument("--repeats", type=int, default=1)
+    campaign.add_argument("--seed", type=int, default=2201)
+    campaign.add_argument("--bootstrap-seed", type=int, default=2201)
     # Relabeling needs an appointed labeling workflow and private-map custody.
     # Keep these advertised commands as explicit refusals until that grant exists.
     for command in ("relabel-export", "relabel-import"):
         sub.add_parser(command)
     args = parser.parse_args(argv)
     try:
+        if args.command == "sample-campaign":
+            from reqsim_eval.runner.campaign import run_sample_campaign
+            summary = run_sample_campaign(
+                sample_paths=args.sample, output_dir=args.output, prompt_path=args.prompt,
+                schema_path=args.schema, protocol_path=args.protocol,
+                agent_ids=args.agent or ("literal", "ask_all_public", "random_edit"),
+                repeats=args.repeats, seed=args.seed, bootstrap_seed=args.bootstrap_seed)
+            print(json.dumps(summary, sort_keys=True, allow_nan=False))
+            return 0 if summary["complete"] else 1
         if args.command == "lint-corpus":
             from reqsim_eval.spec import ScenarioSpec
             from reqsim_eval.lint import lint_corpus
