@@ -351,7 +351,9 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
         recorded = {"slot_id": key, "schedule": schedule[key], "episode": episode,
                     "attempt_ids": attempt_ids, "total_usd": cost, "sample": snapshot["sample"],
                     "input_hashes": hashes, "status": "MISSING" if episode is None else episode.get("status", "UNKNOWN"),
-                    "grid_status": grid_status}
+                    "grid_status": grid_status,
+                    "interpretation": "descriptive_only" if snapshot["sample"] else "producer_export",
+                    "admission": "PENDING" if snapshot["sample"] else "NOT_ASSESSED_BY_REPORTER"}
         if "grid_export" in snapshot:
             recorded["grid_provenance"] = {name: value for name, value in snapshot["grid_export"].items() if name != "rows"}
         records.append(recorded)
@@ -374,7 +376,14 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
                                if row["episode"] is None or row["grid_status"] in {"pending", "started", "unscored"}})
     for row in a_rows:
         _reconcile_costs(row, records)
-        if row.get("inference_allowed") is False:
+        if snapshot["sample"]:
+            # A complete fixture grid is descriptive evidence, never permission
+            # for study inference or a substitute for custody/admission gates.
+            row["inference_allowed"] = False
+            row["paired_delta_vs_noaccess"] = "SUPPRESSED_SAMPLE_DESCRIPTIVE_ONLY"
+            row["paired_delta_ci95"] = "SUPPRESSED_SAMPLE_DESCRIPTIVE_ONLY"
+            row["inference_status"] = "SAMPLE_DESCRIPTIVE_ONLY"
+        elif row.get("inference_allowed") is False:
             row["paired_delta_vs_noaccess"] = "SUPPRESSED_BY_PRODUCER"
             row["paired_delta_ci95"] = "SUPPRESSED_BY_PRODUCER"
             row["inference_status"] = "SUPPRESSED_BY_PRODUCER"
@@ -383,7 +392,10 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
             row["paired_delta_ci95"] = "SUPPRESSED_MISSING_SLOT"
             row["inference_status"] = "SUPPRESSED_MISSING_SLOT"
     for pair in comparisons:
-        if pair.get("left_cell") in cells_incomplete or pair.get("right_cell") in cells_incomplete or pair.get("inference_allowed") is not True:
+        if snapshot["sample"]:
+            pair.update(mean_delta=None, percentile_interval=None, interval_excludes_zero=None,
+                        inference_allowed=False, report_status="SUPPRESSED_SAMPLE_DESCRIPTIVE_ONLY")
+        elif pair.get("left_cell") in cells_incomplete or pair.get("right_cell") in cells_incomplete or pair.get("inference_allowed") is not True:
             pair.update(mean_delta=None, percentile_interval=None, interval_excludes_zero=None,
                         inference_allowed=False, report_status="SUPPRESSED_INCOMPLETE_OR_PRODUCER_REFUSAL")
     # Retain producer metrics and every comparison with the exported slot evidence.
@@ -391,7 +403,8 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
         record["outcomes"] = a_rows
         record["comparisons"] = comparisons
     warnings = {"missing_slot_cells": cells_incomplete,
-                "inference": "SUPPRESSED_FOR_INCOMPLETE_CELLS" if cells_incomplete else "NOT_ASSESSED_BY_REPORTER",
+                "inference": ("SUPPRESSED_SAMPLE_DESCRIPTIVE_ONLY" if snapshot["sample"] else
+                              "SUPPRESSED_FOR_INCOMPLETE_CELLS" if cells_incomplete else "NOT_ASSESSED_BY_REPORTER"),
                 "costs": "UNKNOWN remains UNKNOWN; all attempts including failures retained",
                 "diagnostics": "restricted diagnostic, not an adaptive bound; outcomes never adjusted"}
     failure_columns = ("slot_id", "scenario_id", "code", "detail")
