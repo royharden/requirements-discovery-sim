@@ -1,14 +1,12 @@
 """Authored public action playback; fixture use is SAMPLE, never measured data."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from copy import deepcopy
-from typing import Any
-
-from .port import AgentAction, Observation, PublicRunSpec, RunnerReceipt
+from .port import Observation, PublicRunSpec, RunnerReceipt
 
 
 class FixtureRunner:
-    def __init__(self, actions: Iterable[Mapping[str, Any]]) -> None:
+    def __init__(self, actions: Iterable[object]) -> None:
         # Preserve malformed fixtures too: the controller must account for them.
         self._actions = deepcopy(list(actions))
         self._cursor = 0
@@ -20,14 +18,14 @@ class FixtureRunner:
         self._finished = None
         self._started = True
 
-    def next_action(self, obs: Observation) -> AgentAction:
+    def next_action(self, obs: Observation) -> object:
         if not self._started or self._finished is not None:
             raise RuntimeError("fixture runner is not in an active trial")
         if self._cursor >= len(self._actions):
             return {"tool": "submit", "arguments": {}}
         action = deepcopy(self._actions[self._cursor])
         self._cursor += 1
-        return dict(action)
+        return action
 
     def finish(self, status: str) -> RunnerReceipt:
         if not self._started:

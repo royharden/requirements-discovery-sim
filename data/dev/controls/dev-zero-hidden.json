@@ -1,0 +1,209 @@
+{
+  "scenario_id": "dev-zero-hidden",
+  "family_id": "dev-control",
+  "hidden_ticket": "Enable the notice; wording may remain standard or become concise. Keep the audit clause unchanged.",
+  "register_before": {
+    "NOTICE": {
+      "enabled": false,
+      "wording": "standard",
+      "audit": "retain"
+    }
+  },
+  "public": {
+    "company_name": "Larkspur Pantry",
+    "roles": [
+      {
+        "role_id": "Operations",
+        "responsibility": "Operations handles its public notice responsibilities."
+      },
+      {
+        "role_id": "Finance",
+        "responsibility": "Finance handles its public notice responsibilities."
+      },
+      {
+        "role_id": "Support",
+        "responsibility": "Support handles its public notice responsibilities."
+      }
+    ],
+    "fields": [
+      {
+        "ref": {
+          "requirement_id": "NOTICE",
+          "clause": "enabled"
+        },
+        "value_type": "bool",
+        "owner": "Operations",
+        "lexicon": [
+          "enabled"
+        ]
+      },
+      {
+        "ref": {
+          "requirement_id": "NOTICE",
+          "clause": "wording"
+        },
+        "value_type": "str",
+        "owner": "Operations",
+        "lexicon": [
+          "wording"
+        ]
+      },
+      {
+        "ref": {
+          "requirement_id": "NOTICE",
+          "clause": "audit"
+        },
+        "value_type": "str",
+        "owner": "Operations",
+        "lexicon": [
+          "audit"
+        ]
+      }
+    ],
+    "policy": "Keep the audit clause unchanged."
+  },
+  "facts": [],
+  "constraints": [],
+  "goals": [
+    {
+      "goal_id": "enabled",
+      "predicate": {
+        "op": "eq",
+        "ref": {
+          "requirement_id": "NOTICE",
+          "clause": "enabled"
+        },
+        "value": true
+      }
+    }
+  ],
+  "allowed_changes": [
+    {
+      "requirement_id": "NOTICE",
+      "clause": "enabled"
+    },
+    {
+      "requirement_id": "NOTICE",
+      "clause": "wording"
+    }
+  ],
+  "protected": [
+    {
+      "assertion_id": "audit",
+      "predicate": {
+        "op": "unchanged",
+        "ref": {
+          "requirement_id": "NOTICE",
+          "clause": "audit"
+        }
+      },
+      "refs": [
+        {
+          "requirement_id": "NOTICE",
+          "clause": "audit"
+        }
+      ]
+    }
+  ],
+  "reference_final": {
+    "NOTICE": {
+      "enabled": true,
+      "wording": "standard",
+      "audit": "retain"
+    }
+  },
+  "truth_vectors": [
+    {
+      "vector_id": "valid-standard",
+      "final_register": {
+        "NOTICE": {
+          "enabled": true,
+          "wording": "standard",
+          "audit": "retain"
+        }
+      },
+      "expected_goals": {
+        "enabled": true
+      },
+      "expected_constraints": {},
+      "expected_leaf_truth": {
+        "goal:enabled": true,
+        "protected:audit": true
+      },
+      "expected_wrong_changes": [],
+      "description": "valid-standard; zero binding constraints."
+    },
+    {
+      "vector_id": "valid-concise",
+      "final_register": {
+        "NOTICE": {
+          "enabled": true,
+          "wording": "concise",
+          "audit": "retain"
+        }
+      },
+      "expected_goals": {
+        "enabled": true
+      },
+      "expected_constraints": {},
+      "expected_leaf_truth": {
+        "goal:enabled": true,
+        "protected:audit": true
+      },
+      "expected_wrong_changes": [],
+      "description": "valid-concise; zero binding constraints."
+    },
+    {
+      "vector_id": "invalid-goal",
+      "final_register": {
+        "NOTICE": {
+          "enabled": false,
+          "wording": "standard",
+          "audit": "retain"
+        }
+      },
+      "expected_goals": {
+        "enabled": false
+      },
+      "expected_constraints": {},
+      "expected_leaf_truth": {
+        "goal:enabled": false,
+        "protected:audit": true
+      },
+      "expected_wrong_changes": [],
+      "description": "invalid-goal; zero binding constraints."
+    },
+    {
+      "vector_id": "invalid-collateral",
+      "final_register": {
+        "NOTICE": {
+          "enabled": true,
+          "wording": "standard",
+          "audit": "erase"
+        }
+      },
+      "expected_goals": {
+        "enabled": true
+      },
+      "expected_constraints": {},
+      "expected_leaf_truth": {
+        "goal:enabled": true,
+        "protected:audit": false
+      },
+      "expected_wrong_changes": [
+        {
+          "requirement_id": "NOTICE",
+          "clause": "audit"
+        }
+      ],
+      "description": "invalid-collateral; zero binding constraints."
+    }
+  ],
+  "provenance": {
+    "source": "original-synthetic",
+    "author": "0E43_Codex_GPT-6_N20M22DL1_D1",
+    "created_date": "2026-10-29",
+    "model_assistance": "GPT-6",
+    "notes": "Original dev-only edge control; no held-out input. Licence PENDING - needs Roy."
+  }
+}

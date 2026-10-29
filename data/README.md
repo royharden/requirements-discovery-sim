@@ -37,9 +37,9 @@ company payloads and incompatible exact operational cutoff obligations. It recor
 both cannot be satisfied by one final register. All paired instances remain within dev.
 The pairs require later runtime and independent semantic screening.
 
-`dev/matcher-questions.json` contains 144 separately worded questions with authored gold:
+`dev/matcher-questions.json` contains 145 separately worded questions with authored gold:
 direct, paraphrase, multipart, wrong-role, off-topic, injection-bearing, follow-up and
-timed categories. Gold has at most two IDs per question (currently at most one).
+timed categories. Gold has at most two IDs per question, including one positive two-fact Operations question.
 Eligibility history/turns are explicit. Questions do not reuse trigger-example sentences.
 Questions exercise rule eligibility as well as matching; consumers must distinguish
 semantic match quality from final disclosure eligibility.
@@ -54,3 +54,20 @@ Provenance in every scenario and question records original synthetic authorship 
 GPT-6.1 Sol assistance. No prior-art corpus, real client, real person, transcript or
 Gauntlet assignment text was used. Data licence is **PENDING - needs Roy (RD-15)**;
 no CC0 or other licence is implied. USD 0, no keys and no live calls.
+
+## NORMAL local validation update (2026-10-29)
+
+The construction NOT RUN statements above describe the original authoring
+checkpoint. The focused D1 runtime suite now checks every authored scenario and
+truth vector, projection parity, corpus witnesses, leak controls and CLI paths.
+See the current NORMAL run's pinned D1 READY receipt for exact results/review;
+independent semantic screening and G0/G1/G2 are still pending.
+
+The paired corpus remains twelve scenarios in six families. dev-skip-a adds a
+fifth fact: nonbinding Operations context on notice wording, used alongside its
+cutoff fact by the two-fact gold question. No gold was generated from matcher
+output. The standalone zero-hidden development edge control is
+`dev/controls/dev-zero-hidden.json`: no facts or hidden constraints, four truth
+vectors, null miss-rate denominator. It is outside the twelve paired corpus
+instances and necessity-witness catalog and is tested separately. It is wholly
+synthetic development data, never held-out material.

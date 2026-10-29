@@ -1,8 +1,11 @@
 # Public world and replay
 
-Construction source only; runtime, crash/reopen, concurrent CAS and replay behavior
-are unverified. Formal G0/G1/G2, independent custody and product acceptance remain
-pending. This source never reads held-out data or calls a model.
+Local NORMAL validation covers world CAS, two-connection stale edits,
+rollback/crash/reopen, terminal idempotence, replay corruption controls, controller
+caps and public observations, offline CLI and authored dev reference diagnostics.
+See `tests/d2/` and the pinned D2 NORMAL READY receipt for executed counts/candidate.
+Formal G0/G1/G2, independent custody and product acceptance remain pending. This
+source never reads held-out data or calls a live model.
 
 `reqsim.world.canonical` accepts a mapping of requirement id to clause to scalar.
 Scalars are exactly `str`, `int`, or `bool`; edits preserve the initial scalar type.
@@ -48,7 +51,7 @@ result/revision claims, before/after canonical hashes, and terminal ordering.
 status against the trace. This is state-effect consistency, not authentication
 or proof of broker/policy correctness. D3's bundle integrity manifest supplies
 the separate file-integrity layer. File corruption, missing events and divergent
-final values must later be exercised with actual runtime checks.
+final values have negative controls in `tests/d2/test_world.py`.
 
 D1's strict Pydantic schema remains authoritative. These mapping adapters follow
 INTERFACES v1 and need bounded reconciliation after schema integration. The
