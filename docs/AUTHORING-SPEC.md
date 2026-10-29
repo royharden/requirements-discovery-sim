@@ -66,6 +66,29 @@ are public and are not forbidden. A precise exception is
 of allowing a whole projection. A lint exception is reviewable provenance, not a
 passed semantic-leakage review. Public projections need verifier screening later.
 
+The trusted `lint` command checks a single scenario, its declared truth vectors
+against the grader, reference-state satisfaction and an optional strict disk
+projection. `--questions <file>` checks that scenario's gold records, including
+logical turns, unique same-scenario disclosure histories, owner eligibility,
+follow-up prerequisites and timed availability. Histories list facts in disclosure
+order; prior facts must have been eligible before the current logical turn.
+Wrong-role and off-topic questions have empty gold. Question wording still needs
+independent semantic screening; this lint does not run a matcher.
+
+For complete development admission use `lint-corpus data/dev/catalog.json
+--questions data/dev/matcher-questions.json --witnesses
+data/dev/necessity-witnesses.json --exceptions data/dev/leak-exceptions.json`.
+This reads all sibling `scenarios/` and `projections/` JSON sources, checks actual
+12-scenario/six-family and >=120-question coverage against catalog counts, and
+requires eligible gold reachability for every linked binding fact. Each family's
+necessity pair must have identical validated disk projections after removing only
+the root scenario ID. The supported witness proof requires different typed values
+forced by binding equality predicates on the same target (directly or under
+mandatory conjunctions), plus authored states that the grader finds satisfy each
+specification. Labels and expected-valid flags alone cannot prove a witness;
+other predicate witness forms require an explicit future verifier. These commands
+are source for later authorized validation and have **NOT RUN** in Dirty Mode.
+
 Held-out authoring is forbidden to builders. The separately appointed custodian
 authors and seals 24 scenarios in 6 new families (20 positive, 4 zero-hidden),
 ≥8 conflict cases, ≥6 witness pairs and ≥160 gold questions outside this repo.

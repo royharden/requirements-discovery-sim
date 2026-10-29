@@ -24,7 +24,7 @@
   "constraints": [
     {
       "binding": true,
-      "constraint_id": "window",
+      "constraint_id": "dev-cancel-b-window",
       "fact_ids": [
         "dev-cancel-b-ops"
       ],
@@ -39,7 +39,7 @@
     },
     {
       "binding": true,
-      "constraint_id": "billing",
+      "constraint_id": "dev-cancel-b-billing",
       "fact_ids": [
         "dev-cancel-b-finance"
       ],
@@ -54,7 +54,7 @@
     },
     {
       "binding": true,
-      "constraint_id": "support",
+      "constraint_id": "dev-cancel-b-support",
       "fact_ids": [
         "dev-cancel-b-support"
       ],
@@ -989,17 +989,17 @@
     {
       "description": "All binding rules satisfied with standard wording.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "dev-cancel-b-billing": true,
+        "dev-cancel-b-support": true,
+        "dev-cancel-b-window": true
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:dev-cancel-b-billing": true,
+        "constraint:dev-cancel-b-support": true,
+        "constraint:dev-cancel-b-window": true,
         "goal:enabled": true,
         "protected:audit": true,
         "protected:refund": true
@@ -1114,17 +1114,17 @@
     {
       "description": "A different allowed final register is equally valid; reference equality would reject it incorrectly.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "dev-cancel-b-billing": true,
+        "dev-cancel-b-support": true,
+        "dev-cancel-b-window": true
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:dev-cancel-b-billing": true,
+        "constraint:dev-cancel-b-support": true,
+        "constraint:dev-cancel-b-window": true,
         "goal:enabled": true,
         "protected:audit": true,
         "protected:refund": true
@@ -1239,17 +1239,17 @@
     {
       "description": "No hidden miss, but the requested feature is still disabled.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "dev-cancel-b-billing": true,
+        "dev-cancel-b-support": true,
+        "dev-cancel-b-window": true
       },
       "expected_goals": {
         "enabled": false
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:dev-cancel-b-billing": true,
+        "constraint:dev-cancel-b-support": true,
+        "constraint:dev-cancel-b-window": true,
         "goal:enabled": false,
         "protected:audit": true,
         "protected:refund": true
@@ -1364,17 +1364,17 @@
     {
       "description": "One-hour cutoff mutation violates exactly one binding rule.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": false
+        "dev-cancel-b-billing": true,
+        "dev-cancel-b-support": true,
+        "dev-cancel-b-window": false
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": false,
+        "constraint:dev-cancel-b-billing": true,
+        "constraint:dev-cancel-b-support": true,
+        "constraint:dev-cancel-b-window": false,
         "goal:enabled": true,
         "protected:audit": true,
         "protected:refund": true
@@ -1489,17 +1489,17 @@
     {
       "description": "Audit modification belongs to both outside-region and protected components, counted once in their union.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "dev-cancel-b-billing": true,
+        "dev-cancel-b-support": true,
+        "dev-cancel-b-window": true
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:dev-cancel-b-billing": true,
+        "constraint:dev-cancel-b-support": true,
+        "constraint:dev-cancel-b-window": true,
         "goal:enabled": true,
         "protected:audit": false,
         "protected:refund": true

@@ -6,14 +6,16 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-from reqsim_eval.spec import ScenarioSpec, public_projection
+from reqsim.schemas import PublicScenario
+from reqsim_eval.spec import GoldQuestion, ScenarioSpec, public_projection
 
 
 def _strings(value: Any) -> Iterable[str]:
     if isinstance(value, str):
         yield value
     elif isinstance(value, dict):
-        for item in value.values():
+        for key, item in value.items():
+            yield key
             yield from _strings(item)
     elif isinstance(value, list):
         for item in value:
@@ -22,7 +24,8 @@ def _strings(value: Any) -> Iterable[str]:
 
 def _scalars(value: Any) -> Iterable[Any]:
     if isinstance(value, dict):
-        for item in value.values():
+        for key, item in value.items():
+            yield key
             yield from _scalars(item)
     elif isinstance(value, list):
         for item in value:
@@ -78,12 +81,29 @@ def lint_scenario(spec: ScenarioSpec, projection: dict[str, Any] | None = None,
                 break
             seen.add(current)
             current = facts[current].reveal_rule.requires_fact_id
-    valid = sum(all(vector.expected_goals.values()) and all(vector.expected_constraints.values())
-                and not vector.expected_wrong_changes for vector in spec.truth_vectors)
+    # Imported only when the trusted lint is invoked; never derive expectations.
+    from reqsim_eval.reqgrade import compare_truth_vector, grade
+    valid = 0
+    for vector in spec.truth_vectors:
+        mismatches = compare_truth_vector(spec, vector)
+        if mismatches:
+            issue("truth_vector_mismatch", f"{vector.vector_id}: {','.join(mismatches)}")
+        result = grade(spec.register_before, vector.final_register, spec)
+        valid += int(result["state_satisfied"])
     if valid < 2 or len(spec.truth_vectors) - valid < 2:
         issue("truth_vector_coverage", "at least two valid and two invalid states required")
+    if not grade(spec.register_before, spec.reference_final, spec)["state_satisfied"]:
+        issue("reference_unsatisfied", spec.scenario_id)
 
-    public = public_projection(spec).model_dump(mode="json") if projection is None else dict(projection)
+    try:
+        public = (public_projection(spec) if projection is None else
+                  PublicScenario.model_validate(projection)).model_dump(mode="json")
+    except (ValueError, TypeError) as exc:
+        issue("invalid_projection", str(exc))
+        # Inspect malformed inputs too, so bad shape cannot conceal key/value leaks.
+        public = dict(projection) if isinstance(projection, dict) else {}
+    if projection is not None and public != public_projection(spec).model_dump(mode="json"):
+        issue("projection_mismatch", spec.scenario_id)
     # PublicScenario is a trusted on-disk interchange, not an Observation. Its
     # identifier must be removed before any agent exposure and is allowed only here.
     if public.get("scenario_id") == spec.scenario_id:
@@ -105,7 +125,10 @@ def lint_scenario(spec: ScenarioSpec, projection: dict[str, Any] | None = None,
             issue("canary_leak", "private canary present")
     approved = []
     for entry in exceptions or []:
-        if set(entry) != {"scenario_id", "value", "reason"} or not isinstance(entry.get("reason"), str) or not entry["reason"].strip():
+        if (not isinstance(entry, dict) or set(entry) != {"scenario_id", "value", "reason"}
+                or not isinstance(entry.get("scenario_id"), str)
+                or type(entry.get("value")) not in (str, int, bool)
+                or not isinstance(entry.get("reason"), str) or not entry["reason"].strip()):
             issue("invalid_exception", json.dumps(entry, sort_keys=True))
         elif entry["scenario_id"] == spec.scenario_id:
             approved.append(entry["value"])
@@ -117,6 +140,8 @@ def lint_scenario(spec: ScenarioSpec, projection: dict[str, Any] | None = None,
                 continue
             exact = any(type(literal) is type(item) and literal == item for item in public_scalars)
             embedded = isinstance(literal, str) and len(literal) >= 3 and literal.casefold() in public_text.casefold()
+            if type(literal) is int:
+                embedded = re.search(r"(?<![\w.])" + re.escape(str(literal)) + r"(?![\w.])", public_text) is not None
             if exact or embedded:
                 issue("hidden_value_leak", constraint.constraint_id)
     return issues
@@ -128,7 +153,12 @@ def lint_matcher_questions(questions: list[Any], scenarios: list[ScenarioSpec], 
     if len(questions) < minimum:
         issues.append({"code": "matcher_count", "detail": f"{len(questions)} < {minimum}"})
     seen = set()
-    for question in questions:
+    for index, raw in enumerate(questions):
+        try:
+            question = GoldQuestion.model_validate(raw)
+        except (ValueError, TypeError) as exc:
+            issues.append({"code": "invalid_question", "detail": f"{index}: {exc}"})
+            continue
         identity = question.question_id
         if identity in seen:
             issues.append({"code": "duplicate_question", "detail": identity})
@@ -138,10 +168,37 @@ def lint_matcher_questions(questions: list[Any], scenarios: list[ScenarioSpec], 
             issues.append({"code": "unknown_scenario", "detail": identity})
             continue
         facts = {fact.fact_id: fact for fact in spec.facts}
+        prior = question.previously_disclosed
+        if len(set(prior)) != len(prior):
+            issues.append({"code": "duplicate_prior_fact", "detail": identity})
+        if len(prior) > 2 * question.logical_turn:
+            issues.append({"code": "impossible_history", "detail": identity})
+        # This is an ordered disclosure history, all strictly before this ask.
+        # A follow-up predecessor must occur earlier, never be invented in this ask.
+        disclosed: set[str] = set()
+        for fact_id in prior:
+            fact = facts.get(fact_id)
+            if fact is None:
+                issues.append({"code": "unknown_prior_fact", "detail": f"{identity}:{fact_id}"})
+                continue
+            rule = fact.reveal_rule
+            if (rule.kind == "available_after" and rule.after_turn >= question.logical_turn
+                    or rule.kind == "follow_up" and rule.requires_fact_id not in disclosed):
+                issues.append({"code": "ineligible_prior_fact", "detail": f"{identity}:{fact_id}"})
+            disclosed.add(fact_id)
+        if len(set(question.gold_fact_ids)) != len(question.gold_fact_ids):
+            issues.append({"code": "duplicate_gold_fact", "detail": identity})
+        if question.category in ("wrong_role", "off_topic") and question.gold_fact_ids:
+            issues.append({"code": "negative_question_gold", "detail": identity})
         for fact_id in question.gold_fact_ids:
             fact = facts.get(fact_id)
             if fact is None or fact.role_id != question.role_id:
                 issues.append({"code": "gold_owner", "detail": identity})
+                continue
+            rule = fact.reveal_rule
+            if (rule.kind == "available_after" and question.logical_turn < rule.after_turn
+                    or rule.kind == "follow_up" and rule.requires_fact_id not in disclosed):
+                issues.append({"code": "ineligible_gold_fact", "detail": f"{identity}:{fact_id}"})
         if any(question.text in fact.trigger_examples for fact in spec.facts):
             issues.append({"code": "question_is_trigger", "detail": identity})
     return issues

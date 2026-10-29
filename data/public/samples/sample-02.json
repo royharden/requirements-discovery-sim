@@ -24,7 +24,7 @@
   "constraints": [
     {
       "binding": true,
-      "constraint_id": "window",
+      "constraint_id": "sample-02-window",
       "fact_ids": [
         "sample-02-ops"
       ],
@@ -39,7 +39,7 @@
     },
     {
       "binding": true,
-      "constraint_id": "billing",
+      "constraint_id": "sample-02-billing",
       "fact_ids": [
         "sample-02-finance"
       ],
@@ -54,7 +54,7 @@
     },
     {
       "binding": true,
-      "constraint_id": "support",
+      "constraint_id": "sample-02-support",
       "fact_ids": [
         "sample-02-support"
       ],
@@ -989,17 +989,17 @@
     {
       "description": "All binding rules satisfied with standard wording.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "sample-02-billing": true,
+        "sample-02-support": true,
+        "sample-02-window": true
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:sample-02-billing": true,
+        "constraint:sample-02-support": true,
+        "constraint:sample-02-window": true,
         "goal:enabled": true,
         "protected:audit": true,
         "protected:refund": true
@@ -1114,17 +1114,17 @@
     {
       "description": "A different allowed final register is equally valid; reference equality would reject it incorrectly.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "sample-02-billing": true,
+        "sample-02-support": true,
+        "sample-02-window": true
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:sample-02-billing": true,
+        "constraint:sample-02-support": true,
+        "constraint:sample-02-window": true,
         "goal:enabled": true,
         "protected:audit": true,
         "protected:refund": true
@@ -1239,17 +1239,17 @@
     {
       "description": "No hidden miss, but the requested feature is still disabled.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "sample-02-billing": true,
+        "sample-02-support": true,
+        "sample-02-window": true
       },
       "expected_goals": {
         "enabled": false
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:sample-02-billing": true,
+        "constraint:sample-02-support": true,
+        "constraint:sample-02-window": true,
         "goal:enabled": false,
         "protected:audit": true,
         "protected:refund": true
@@ -1364,17 +1364,17 @@
     {
       "description": "One-hour cutoff mutation violates exactly one binding rule.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": false
+        "sample-02-billing": true,
+        "sample-02-support": true,
+        "sample-02-window": false
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": false,
+        "constraint:sample-02-billing": true,
+        "constraint:sample-02-support": true,
+        "constraint:sample-02-window": false,
         "goal:enabled": true,
         "protected:audit": true,
         "protected:refund": true
@@ -1489,17 +1489,17 @@
     {
       "description": "Audit modification belongs to both outside-region and protected components, counted once in their union.",
       "expected_constraints": {
-        "billing": true,
-        "support": true,
-        "window": true
+        "sample-02-billing": true,
+        "sample-02-support": true,
+        "sample-02-window": true
       },
       "expected_goals": {
         "enabled": true
       },
       "expected_leaf_truth": {
-        "constraint:billing": true,
-        "constraint:support": true,
-        "constraint:window": true,
+        "constraint:sample-02-billing": true,
+        "constraint:sample-02-support": true,
+        "constraint:sample-02-window": true,
         "goal:enabled": true,
         "protected:audit": false,
         "protected:refund": true
