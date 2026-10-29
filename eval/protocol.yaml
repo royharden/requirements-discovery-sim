@@ -1,0 +1,13 @@
+{
+  "protocol_version": "construction-v1-not-frozen",
+  "status": "RUNTIME_UNVERIFIED",
+  "measurement_status": "NOT_MEASURED",
+  "cells": ["FULL", "HIDDEN_NOACCESS", "ACCESS_FREE", "ACCESS_GATED"],
+  "limits": {"tool_calls": 30, "asks": 8, "proposed_edits": 8, "consecutive_invalid_outputs": 2, "actions_per_step": 1},
+  "prompt": "prompts/model-v1.md",
+  "matcher_floors": {"recall_min": 0.85, "selected_fact_wrong_fact_max": 0.02, "gold_empty_false_reveal_max": 0.05},
+  "analysis": {"repeat_unit": "scenario_mean", "bootstrap_unit": "scenario", "strata": "family", "draws": 10000, "interval": "percentile_95", "seed": 2201, "interpretation": "descriptive_only", "missing_slot": "suppress_affected_cell_inference", "exclusions": "none"},
+  "proposed_study_not_approved": {"scenarios": 24, "positive_scenarios": 20, "zero_hidden_scenarios": 4, "models": 2, "repeats": 3, "episodes": 576, "primary_episodes": 480, "model_pins": "PENDING - needs Roy", "cell_order": "randomized_then_frozen_before_execution"},
+  "live": {"enabled": false, "phase_policy": "unconditional_refusal", "money_authority": "unadopted", "pilot_usd_ceiling_proposal_not_approved": "10", "study_usd_ceiling_proposal_not_approved": "60"},
+  "gates": {"G0": "PENDING - needs Roy", "G1": "NOT_RUN", "G2": "NOT_RUN", "freeze_v1": "NOT_FROZEN", "independent_product_acceptance": "PENDING - needs Roy"}
+}
