@@ -205,7 +205,7 @@ class EpisodeController:
     def export_final(self) -> dict:
         return {**self.world.snapshot(), "status": self.status,
                 "counters": deepcopy(self.counters), "sample": True,
-                "validation": "runtime unverified"}
+                "validation": "execution recorded; independent validation not asserted"}
 
 
 def run_episode(controller: EpisodeController, runner: Any, public_spec: Mapping) -> dict:

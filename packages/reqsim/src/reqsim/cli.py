@@ -1,7 +1,7 @@
 """Keyless runtime entrypoint. Imports command implementations only on dispatch.
 
-Construction phase: this source has not been executed. No command enables live
-providers, reads credentials, invokes a shell, or starts a service.
+No command enables live providers, reads credentials, invokes a shell, or starts
+a service. Execution records do not assert independent validation or admission.
 """
 
 from __future__ import annotations
@@ -203,7 +203,7 @@ def _run_command(argv: list[str]) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="reqsim", description="Requirements discovery simulation (runtime unverified)")
+    parser = argparse.ArgumentParser(prog="reqsim", description="Requirements discovery simulation (keyless SAMPLE runtime)")
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="original public sample; no model or grade")
     demo.add_argument("--offline", action="store_true", required=True)
