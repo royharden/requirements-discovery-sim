@@ -18,6 +18,19 @@ class LiveReservationUnavailable(RuntimeError):
     pass
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError("duplicate journal JSON key")
+        record[key] = value
+    return record
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError("nonfinite journal JSON value")
+
+
 @dataclass(frozen=True)
 class PlannedAttempt:
     attempt_id: str
@@ -45,7 +58,7 @@ class RecordOnlyLedger:
             for line in self.path.read_text(encoding="utf-8").splitlines():
                 if not line:
                     raise ValueError("empty journal record; reconciliation required")
-                event = json.loads(line)
+                event = json.loads(line, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
                 self._validate_event(event)
                 self._events.append(event)
 

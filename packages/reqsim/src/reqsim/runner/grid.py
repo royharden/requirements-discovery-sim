@@ -20,6 +20,19 @@ def _canonical(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError("duplicate grid journal JSON key")
+        record[key] = value
+    return record
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError("nonfinite grid journal JSON value")
+
+
 @dataclass(frozen=True)
 class Slot:
     slot_id: str
@@ -117,7 +130,10 @@ def run_grid(
     scheduled = {s.slot_id for s in schedule}
     if journal_path.exists():
         for line in journal_path.read_text(encoding="utf-8").splitlines():
-            event = json.loads(line)
+            event = json.loads(line, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+            if not isinstance(event, dict):
+                raise ValueError("grid journal record must be an object")
+            _canonical(event)  # Includes exponent overflow such as 1e999, not just NaN/Infinity literals.
             identity = event.get("slot_id")
             if identity not in scheduled:
                 raise ValueError("unscheduled slot in journal")
@@ -161,4 +177,4 @@ def run_grid(
             "planned": len(rows), "completed": sum(row["status"] == "completed" for row in rows),
             "rows": rows, "inference_allowed": complete,
             "status": "COMPLETE_UNVALIDATED" if complete else "HALTED_RECONCILIATION_REQUIRED",
-            "ambiguous_slots": ambiguous, "runtime_validation": "NOT_RUN"}
+            "ambiguous_slots": ambiguous, "runtime_validation": "NOT_ASSERTED"}

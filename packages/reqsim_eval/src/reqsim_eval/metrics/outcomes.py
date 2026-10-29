@@ -8,7 +8,10 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import (
+    Context, Decimal, DivisionByZero, Inexact, InvalidOperation, MAX_EMAX, MIN_EMIN,
+    Overflow, ROUND_HALF_EVEN, Rounded, Underflow, localcontext,
+)
 from typing import Mapping, Sequence
 
 from .bootstrap import stratified_interval
@@ -20,6 +23,21 @@ def nonnegative_int(value: object, name: str) -> int:
     if type(value) is not int or value < 0:
         raise ValueError(f"{name} must be a nonnegative integer")
     return value
+
+
+def _cost_totals(values: Sequence[Decimal], clean: int) -> tuple[Decimal, str | None]:
+    """Exact cost sum and deterministic 34-digit ratio, independent of caller context."""
+    scale = min((value.as_tuple().exponent for value in values), default=0)
+    precision = max((len(value.as_tuple().digits) + value.as_tuple().exponent - scale
+                     for value in values), default=1) + len(str(len(values))) + 1
+    traps = [InvalidOperation, DivisionByZero, Overflow, Underflow]
+    with localcontext(Context(prec=max(34, precision), rounding=ROUND_HALF_EVEN,
+                              Emin=MIN_EMIN, Emax=MAX_EMAX, traps=[*traps, Inexact, Rounded])):
+        total = sum(values, Decimal(0))
+    with localcontext(Context(prec=34, rounding=ROUND_HALF_EVEN,
+                              Emin=MIN_EMIN, Emax=MAX_EMAX, traps=traps)):
+        ratio = str(total / clean) if clean else None
+    return total, ratio
 
 
 @dataclass(frozen=True)
@@ -191,8 +209,9 @@ def summarize(
             families[family_by_scenario[scenario]].append(mean)
         interval = stratified_interval(families, seed=bootstrap_seed) if primary is not None else None
         costs_known = valid and all(row.cost_usd is not None for row in present)
-        cost = sum((Decimal(row.cost_usd) for row in present if row.cost_usd is not None), Decimal(0))
         clean = sum(row.clean_success for row in present)
+        cost, cost_per_clean = _cost_totals([Decimal(row.cost_usd) for row in present
+                                           if row.cost_usd is not None], clean)
         process_keys = sorted({key for row in present for key in row.process})
         output.append({
             "agent_id": agent, "cell": cell, "planned": n,
@@ -208,7 +227,7 @@ def summarize(
             "protected_changes_per_episode": sum(row.protected_changes for row in present) / n if valid else None,
             "clean_success_rate": clean / n if valid else None,
             "total_cost_usd": str(cost) if costs_known else None,
-            "cost_per_clean_success_usd": str(cost / clean) if costs_known and clean else None,
+            "cost_per_clean_success_usd": cost_per_clean if costs_known else None,
             "cost_status": "undefined_no_clean_success" if valid and not clean else (
                 "known" if costs_known else "unknown"
             ),

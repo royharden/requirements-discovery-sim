@@ -1,7 +1,7 @@
 """Pure worst-case arithmetic. An estimate grants no dispatch or budget authority."""
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Context, Decimal, Inexact, MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Rounded, localcontext
 from typing import Mapping
 
 
@@ -45,13 +45,29 @@ def estimate(
             raise ValueError(f"unknown price for {model}; estimate refused")
         price = prices[model]
         records = episodes * steps * (1 + nondispatch_retries)
-        amount = Decimal(records) * (
-            Decimal(max_input_tokens) * price.input_per_million
-            + Decimal(max_output_tokens) * price.output_per_million
-        ) / Decimal(1_000_000)
+        # A caller's ambient precision/traps must never round a budget estimate.
+        # Size an exact private context for both price scales and integer products.
+        digits = len(str(records)) + max(len(str(max_input_tokens)), len(str(max_output_tokens)))
+        prices_pair = (price.input_per_million, price.output_per_million)
+        scale = min(value.as_tuple().exponent for value in prices_pair)
+        precision = digits + max(len(value.as_tuple().digits) + value.as_tuple().exponent - scale
+                                 for value in prices_pair) + 3
+        context = Context(prec=max(34, precision), rounding=ROUND_HALF_EVEN,
+                          Emin=MIN_EMIN, Emax=MAX_EMAX, traps=[Inexact, Rounded])
+        with localcontext(context):
+            amount = Decimal(records) * (
+                Decimal(max_input_tokens) * price.input_per_million
+                + Decimal(max_output_tokens) * price.output_per_million
+            ) / Decimal(1_000_000)
         rows.append({"model": model, "episodes": episodes, "planned_steps": episodes * steps,
                      "max_dispatch_records": records, "worst_case_usd": str(amount),
                      "price_snapshot": price.dated_snapshot})
-        total += amount
+        # Totals also align every input scale exactly, including multiple models.
+        total_scale = min(total.as_tuple().exponent, amount.as_tuple().exponent)
+        total_precision = max(len(value.as_tuple().digits) + value.as_tuple().exponent - total_scale
+                              for value in (total, amount)) + 1
+        with localcontext(Context(prec=max(34, total_precision), rounding=ROUND_HALF_EVEN,
+                                  Emin=MIN_EMIN, Emax=MAX_EMAX, traps=[Inexact, Rounded])):
+            total += amount
     return {"status": "ESTIMATE_ONLY_NOT_AUTHORIZATION", "models": rows,
             "worst_case_usd": str(total), "live_dispatch_enabled": False}

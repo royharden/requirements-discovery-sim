@@ -2,7 +2,7 @@
 
 from hashlib import sha256
 import json
-from decimal import Decimal
+from decimal import Decimal, Inexact, Rounded, localcontext
 
 import pytest
 
@@ -152,3 +152,31 @@ def test_estimate_decimal_hand_example_unknown_price_and_bounds():
         estimate(episodes_by_model={"missing": 1}, prices=prices, max_input_tokens=1, max_output_tokens=1)
     with pytest.raises(ValueError):
         estimate(episodes_by_model={"sample": 1}, prices=prices, max_input_tokens=1, max_output_tokens=1, steps=31)
+
+
+def test_estimate_does_not_inherit_ambient_decimal_precision_or_traps():
+    # what_bug_this_catches: budget estimate 60.48 becoming 59 under precision=2.
+    prices = {"one": Price(Decimal("1.25"), Decimal("5"), "synthetic"),
+              "two": Price(Decimal("0.000000001"), Decimal("0.000000001"), "synthetic")}
+    args = dict(episodes_by_model={"one": 576, "two": 1}, prices=prices,
+                max_input_tokens=1000, max_output_tokens=100)
+    expected = estimate(**args)
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = context.traps[Rounded] = True
+        assert estimate(**args) == expected
+
+
+@pytest.mark.parametrize("terminal", [
+    '{"kind":"settled","attempt_id":"a","usage":null,"cost_usd":"5","cost_usd":null,"simulated":true}',
+    '{"kind":"settled","attempt_id":"a","usage":null,"cost_usd":null,"simulated":false,"simulated":true}',
+    '{"kind":"unknown","attempt_id":"a","reason":NaN,"cost_usd":null}',
+])
+def test_duplicate_or_nonfinite_ledger_json_is_never_normalized(tmp_path, terminal):
+    # what_bug_this_catches: last-wins parser laundering priced/non-simulated claims.
+    path = tmp_path / "duplicate.jsonl"
+    RecordOnlyLedger(path).begin(PlannedAttempt("a", "t", 0, "SAMPLE/replay"))
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(terminal + "\n")
+    with pytest.raises(ValueError):
+        RecordOnlyLedger(path)

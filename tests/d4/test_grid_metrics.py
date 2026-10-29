@@ -1,6 +1,7 @@
 """Full-slot recovery and hand-computed paired/stratified controls."""
 
 from dataclasses import replace
+from decimal import Inexact, Rounded, localcontext
 from random import Random
 
 import pytest
@@ -110,3 +111,28 @@ def test_bootstrap_independent_reference_fixed_family_sizes():
     assert stratified_interval({"a": [0.25], "b": [-0.75]}, seed=1) == [-0.25, -0.25]
     with pytest.raises(ValueError):
         stratified_interval({"a": [float("nan")]}, seed=1)
+
+
+@pytest.mark.parametrize("payload", ['{"score":NaN}', '{"score":1e999}', '{"score":Infinity}',
+                                     '{"score":1,"score":2}'])
+def test_resumed_grid_rejects_nonfinite_or_ambiguous_json(tmp_path, payload):
+    # what_bug_this_catches: completed result passes resume after finite-JSON corruption.
+    schedule = make_schedule(scenario_ids=["s"], agent_ids=["a"], repeats=1, seed=22)
+    run_grid(schedule=schedule, input_pins=PINS, output_dir=tmp_path, episode_runner=lambda _: {"score": 0})
+    path = tmp_path / "slots.jsonl"
+    raw = path.read_text(encoding="utf-8").replace('{"score":0}', payload)
+    path.write_text(raw, encoding="utf-8")
+    with pytest.raises(ValueError):
+        run_grid(schedule=schedule, input_pins=PINS, output_dir=tmp_path,
+                 episode_runner=lambda _: pytest.fail("corrupt resume dispatched"))
+
+
+def test_known_cost_metrics_ignore_ambient_decimal_context():
+    slots, rows = matrix()
+    rows = [replace(row, cost_usd="1.25") for row in rows]
+    expected = summarize(slots, rows)
+    assert all(row["total_cost_usd"] == "7.50" for row in expected)
+    with localcontext() as context:
+        context.prec = 2
+        context.traps[Inexact] = context.traps[Rounded] = True
+        assert summarize(slots, rows) == expected

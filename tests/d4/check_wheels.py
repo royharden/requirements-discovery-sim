@@ -40,7 +40,11 @@ def main():
 
     source_commit = run("git", "-C", repo, "rev-parse", "HEAD").strip()
     source_tree = run("git", "-C", repo, "rev-parse", "HEAD^{tree}").strip()
-    assert not run("git", "-C", repo, "diff", "--name-only").strip(), "tracked source must be frozen"
+    def assert_frozen():
+        assert run("git", "-C", repo, "rev-parse", "HEAD").strip() == source_commit, "source HEAD drifted"
+        assert not run("git", "-C", repo, "diff", "HEAD", "--name-only").strip(), "index/worktree must match HEAD"
+
+    assert_frozen()
     for package in ("reqsim", "reqsim_eval"):
         run("uv", "build", "--project", repo, "--package", package, "--wheel", "--out-dir", output / "dist")
     wheels = sorted((output / "dist").glob("*.whl"))
@@ -129,6 +133,7 @@ print(json.dumps({'runtime':reqsim.__file__, 'evaluator':reqsim_eval.__file__, '
         campaign_args.extend(["--" + name, resource_paths[name]])
     campaign = run(*campaign_args, json_result=True)
     assert campaign["complete"] and campaign["planned"] == campaign["scored"] == 36
+    assert_frozen()  # Do not attest evidence if source moved while commands were running.
     result = dict(source_commit=source_commit, source_tree=source_tree, runtime_origins=runtime_origins,
                   evaluator_origins=evaluator_origins, wheel_hashes={wheel.name: sha256(wheel.read_bytes()).hexdigest()
                                                                    for wheel in wheels},
