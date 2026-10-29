@@ -173,7 +173,10 @@ def report_bundle(
         row = observed.get(identity)
         if row is not None and episode["status"] != row.terminal_status:
             raise ValueError("controller status disagrees with grade metadata")
-        # Never preserve an untrusted convenience flag from an episode export.
+        # D3 falls back to grade.clean_success when the top-level value is None.
+        # Remove that untrusted fallback before setting the authoritative value.
+        if isinstance(episode.get("grade"), dict):
+            episode["grade"].pop("clean_success", None)
         episode["clean_success"] = (
             row.clean_success if row is not None and row.integrity_ok
             and dict(row.input_hashes) == dict(planned[identity].input_hashes) else None

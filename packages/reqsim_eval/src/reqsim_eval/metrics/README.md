@@ -96,8 +96,9 @@ protected_changes_per_episode -> protected, total_cost_usd -> total_usd; hashes
 and inference_status are explicit. H1 supplies ACCESS_FREE's paired delta vs
 NOACCESS. Other comparisons, scenario deltas and family means remain in the
 bundle's `comparisons` field, with their actual direction; they are never relabelled
-as a different comparison. D3's current renderer does not render that extra field:
-D3 must retain/publish it before claiming all comparisons are in report artifacts.
+as a different comparison. D3's reconciled provisional renderer retains complete
+comparisons (including scenario deltas and family means) in JSONL and renders
+their summary intervals in Markdown/HTML.
 Unknown process rates remain NOT_MEASURED; raw supplied counts remain attached.
 
 D3 recomputes report costs from ALL episode attempt rows. A missing attempt cost
