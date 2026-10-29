@@ -28,7 +28,9 @@ def _roles(value: Any) -> list[tuple[str, str]]:
         if not isinstance(role_id, str) or not role_id or role_id in seen:
             continue
         seen.add(role_id)
-        topics = role.get("topics", role.get("responsibilities", "requirements"))
+        topics = role.get(
+            "topics", role.get("responsibilities", role.get("responsibility", "requirements"))
+        )
         if isinstance(topics, list):
             topic_text = ", ".join(item for item in topics if isinstance(item, str))
         else:

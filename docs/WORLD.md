@@ -104,8 +104,15 @@ and agent mutations detached from that public projection.
 Reference factory `create_reference(name, seed=0)` supports literal,
 ask_all_public and random_edit only. Literal uses exact public ticket `edits`;
 ask_all_public additionally parses exact JSON reply text with `suggested_edits`.
-Prose is intentionally not interpreted. Seeded random edits use public schema
-allowed_values and exact scalar types. The privileged `OracleReference` is an
+Prose is intentionally not interpreted. Role questions retain D1's singular
+responsibility, with legacy topics/responsibilities taking precedence. Seeded
+random edits use explicit public allowed_values/enum when supplied, including an
+explicit empty domain (no fallback). For D1 type-only fields they derive small
+alternatives from the current public scalar: bool flip, integers +/-1 within
+signed 32-bit bounds (zero for an out-of-range current value), strings toggling
+between `edited` and empty. Exact declared scalar type and CAS revision still
+apply. These are type-legal proposals, with no assertion of hidden correctness.
+The privileged `OracleReference` is an
 explicit separate module accepting reference edits, excluded from the contender
 factory. It is a ceiling/check source, never a contender or adaptive service.
 
