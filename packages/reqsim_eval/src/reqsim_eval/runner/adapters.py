@@ -95,113 +95,51 @@ def grade_row(
     return row
 
 
-def grid_episodes(slots: Sequence[ScheduledSlot], grid_result: Mapping) -> list[dict]:
-    """Unwrap run_grid rows and D2 run_episode results for D3 reporting.
-
-    Pending slots have no episode. Started/unscored rows retain their real grid
-    status and error metadata without inventing a final register or grade.
-    Model attempt receipts are nested under runner_receipt in D2's result.
-    """
-    planned, _ = index_records(slots, [])
-    if grid_result.get("format") != "reqsim-grid-v1" or not isinstance(grid_result.get("rows"), list):
-        raise ValueError("run_grid result required")
-    seen = set()
-    episodes = []
-    for row in grid_result["rows"]:
-        if not isinstance(row, Mapping):
-            raise ValueError("grid row must be an object")
-        identity = row.get("slot_id")
-        if identity not in planned or identity in seen:
-            raise ValueError("duplicate/unscheduled grid result")
-        seen.add(identity)
-        slot = planned[identity]
-        if (row.get("trial_id") != identity or any(row.get(key) != getattr(slot, key)
-                for key in ("scenario_id", "cell", "agent_id", "repeat", "seed"))):
-            raise ValueError("grid result disagrees with frozen slot")
-        status = row.get("status")
-        if status == "pending":
-            continue
-        if status in {"started", "unscored"}:
-            episodes.append({"slot_id": identity, "status": status, "grid_record": dict(row),
-                             "events": [], "attempts": []})
-            continue
-        if status != "completed" or not isinstance(row.get("result"), Mapping):
-            raise ValueError("unknown grid status or missing completed result")
-        episode = dict(row["result"])
-        if (episode.get("slot_id", identity) != identity
-                or episode.get("trial_id", identity) != identity):
-            raise ValueError("episode identity mismatch")
-        if not isinstance(episode.get("status"), str) or not episode["status"]:
-            raise ValueError("completed grid row needs controller terminal status")
-        receipt = episode.get("runner_receipt", {})
-        if not isinstance(receipt, Mapping):
-            raise ValueError("runner receipt must be an object")
-        if "attempts" in episode and "attempts" in receipt and episode["attempts"] != receipt["attempts"]:
-            raise ValueError("conflicting attempt exports")
-        episode["attempts"] = episode.get("attempts", receipt.get("attempts", []))
-        episode["slot_id"] = identity
-        episodes.append(episode)
-    if seen != set(planned):
-        raise ValueError("run_grid must retain every scheduled row, including pending")
-    return episodes
-
-
 def report_bundle(
-    slots: Sequence[ScheduledSlot], grades: Sequence[GradeRow], *, episodes: Sequence[Mapping],
+    slots: Sequence[ScheduledSlot], grades: Sequence[GradeRow], *, grid_result: Mapping,
     input_hashes: Mapping, sample: bool, bootstrap_seed: int = 2201,
+    attempts: list[dict] | None = None,
 ) -> dict:
-    """Adapt aggregate output to D3 render_reports' schedule/episodes/outcomes.
+    """Compose metrics with D3's authoritative grid_report_bundle adapter.
 
-    Episodes are explicit final exports with slot_id, status, events, attempts.
-    Each attempt must retain its recorded cost_usd (null when unknown). Missing
-    episodes stay absent while ALL scheduled slots remain. Missing/corrupt grades
-    suppress estimates even if a final episode exists. No fabricated process rates.
+    Consume the actual run_grid result, not a fabricated result reconstructed
+    from completed episodes. D3 owns schedule/status/attempt and report-column
+    mappings. This layer supplies D4 metrics and authoritative clean-success
+    evidence only. Missing or corrupt grades remain unknown, including when an
+    older episode export contains a nested grade.clean_success convenience flag.
     """
-    if type(sample) is not bool:
-        raise ValueError("sample label required")
+    from reqsim_eval.report import grid_report_bundle
+
     planned, observed = index_records(slots, grades)
     if not planned or any(dict(slot.input_hashes) != dict(input_hashes) for slot in slots):
         raise ValueError("nonempty schedule with common input pins required")
-    recorded = {}
-    for source in episodes:
-        episode = json.loads(json.dumps(dict(source), allow_nan=False))
-        identity = episode.get("slot_id")
-        if identity not in planned or identity in recorded:
-            raise ValueError("duplicate/unscheduled episode")
-        if not isinstance(episode.get("status"), str) or not episode["status"]:
-            raise ValueError("explicit episode status required")
+    metrics = aggregate({"slots": [asdict(slot) for slot in slots],
+                         "grades": [asdict(row) for row in grades]}, bootstrap_seed=bootstrap_seed)
+    bundle = grid_report_bundle(grid_result, sample=sample, input_hashes=input_hashes,
+                                metrics=metrics, attempts=attempts)
+    schedule = bundle["schedule"]
+    if {slot["slot_id"] for slot in schedule} != set(planned):
+        raise ValueError("grid result must retain the complete metrics schedule")
+    for value in schedule:
+        slot = planned[value["slot_id"]]
+        if (value["trial_id"] != slot.slot_id or any(value[key] != getattr(slot, key)
+                for key in ("scenario_id", "cell", "agent_id", "repeat", "seed"))):
+            raise ValueError("grid result disagrees with frozen metrics slot")
+    # Snapshot before editing: D3's bundle may retain references to caller inputs.
+    bundle = json.loads(json.dumps(bundle, allow_nan=False))
+    recorded = set()
+    for episode in bundle["episodes"]:
+        identity = episode["slot_id"]
+        recorded.add(identity)
         row = observed.get(identity)
         if row is not None and episode["status"] != row.terminal_status:
             raise ValueError("controller status disagrees with grade metadata")
-        # D3 falls back to grade.clean_success when the top-level value is None.
-        # Remove that untrusted fallback before setting the authoritative value.
         if isinstance(episode.get("grade"), dict):
             episode["grade"].pop("clean_success", None)
         episode["clean_success"] = (
             row.clean_success if row is not None and row.integrity_ok
             and dict(row.input_hashes) == dict(planned[identity].input_hashes) else None
         )
-        recorded[identity] = episode
-    if set(observed) - set(recorded):
+    if set(observed) - recorded:
         raise ValueError("grade without recorded final episode")
-    metrics = aggregate({"slots": [asdict(slot) for slot in slots],
-                         "grades": [asdict(row) for row in grades]}, bootstrap_seed=bootstrap_seed)
-    outcomes = []
-    for source in metrics["outcomes"]:
-        row = dict(source)
-        row.update(agent=row["agent_id"], miss_rate_ci95=row["miss_rate_percentile_interval"],
-                   outside_region=row["outside_changes_per_episode"],
-                   protected=row["protected_changes_per_episode"], total_usd=row["total_cost_usd"],
-                   input_hashes=dict(input_hashes),
-                   inference_status="DESCRIPTIVE_ONLY" if row["inference_allowed"] else "SUPPRESSED")
-        comparison = next((item for item in metrics["comparisons"]
-                           if item["agent_id"] == row["agent_id"]
-                           and item["left_cell"] == row["cell"]
-                           and item["right_cell"] == "HIDDEN_NOACCESS"), None)
-        row["paired_delta_vs_noaccess"] = comparison["mean_delta"] if comparison else None
-        row["paired_delta_ci95"] = comparison["percentile_interval"] if comparison else None
-        outcomes.append(row)
-    return {"schedule": [asdict(slot) for slot in slots], "episodes": list(recorded.values()),
-            "sample": sample, "input_hashes": dict(input_hashes), "outcomes": outcomes,
-            "comparisons": metrics["comparisons"],
-            "interpretation": metrics["interpretation"]}
+    return bundle

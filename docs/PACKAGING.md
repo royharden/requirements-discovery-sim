@@ -27,8 +27,8 @@ not silently claimed to be included in either wheel.
 D1's provisional source puts the public JSON Schema at
 `reqsim/schemas/public.schema.json` and the private schema at
 `reqsim_eval/spec/scenario.schema.json`. Wheel metadata explicitly includes each
-only in its own distribution. These files arrive with D1 integration; a build
-before that integration is incomplete. Consumers may use
+only in its own distribution. These files are present after the authorized D1 integration; their installed
+wheel inclusion is not yet verified. Consumers may use
 `importlib.resources.files('reqsim.schemas').joinpath('public.schema.json')` (or
 the evaluator's `spec` equivalent) for schema bytes. No application import or
 resource access was executed in construction.
@@ -56,8 +56,10 @@ accounting and the separate `ModelRunner.start` public pins.
 The evaluator-only adapters in `reqsim_eval.runner.adapters` accept actual D1
 grade output and grid schedule metadata and produce D3's report bundle shape.
 See the metrics README for exact mappings and remaining D3 rendering seams.
-These are source reconciliations against unaccepted sibling source, not a joined
-runtime check or frozen contract.
+These are source reconciliations against integrated D1/D2/D3 master
+`cbb56097588ff4f3e9d71c2a3bfd29316c66a51d` (INTEGRATION-R4), not a joined
+runtime check or frozen contract. D3 owns `grid_report_bundle`; D4 report composition
+delegates to it rather than duplicating its schedule/status/column mappings.
 
 The following is a later validation sequence, **not commands run or currently authorized**:
 

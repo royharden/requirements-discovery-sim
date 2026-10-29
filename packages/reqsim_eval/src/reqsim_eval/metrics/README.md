@@ -78,28 +78,25 @@ outside/protected union. D2 must explicitly supply status/submit/limits evidence
 graded. Missing finals get no GradeRow; they suppress inference and keep their
 scheduled denominator. Hash mismatch/integrity failures remain faults.
 
-`grid_episodes(slots, run_grid_result)` validates every grid row against the
-frozen schedule. Completed rows unwrap D2's `result`, retaining controller status,
-final register/events and `runner_receipt`; nested attempt receipts become D3's
-top-level `attempts`. Pending slots remain absent episodes. Started/unscored rows
-retain grid status/error records with no invented final state, attempts or grade.
-Every scheduled row must be present in the grid result, including pending rows.
-No runtime import or grading occurs in this adapter.
+`report_bundle(slots, grades, grid_result=..., input_hashes=..., sample=...,
+attempts=None, bootstrap_seed=2201)` composes metrics with D3's authoritative
+`reqsim_eval.report.grid_report_bundle`. It passes the ACTUAL full run_grid result,
+never a reconstructed subset of completed episodes. D3 owns schedule/status,
+attempt and Table A column mappings; this helper checks grid/metrics schedule
+identity and supplies clean_success from valid GradeRows only. Missing/corrupt
+grades keep success unknown and their estimates suppressed. Nested legacy
+`grade.clean_success` cannot override that unknown state. Explicit recorded
+attempt exports use D3's flat trial_id/attempt_id/cost_usd schema; omission is
+unknown cost, never an inferred zero. Embedded result.attempts is the alternative,
+not a second simultaneous source. No model runner_receipt is silently priced.
 
-`report_bundle(slots, grades, episodes=..., input_hashes=..., sample=...)` returns
-D3 `render_reports`' actual required `schedule`, `episodes`, `sample` and optional
-`input_hashes`, `outcomes`. It validates episode/grade identity and terminal status,
-derives clean_success only from valid GradeRows, and retains missing grades.
-The Table A mapping is agent_id -> agent, miss_rate_percentile_interval ->
-miss_rate_ci95, outside_changes_per_episode -> outside_region,
-protected_changes_per_episode -> protected, total_cost_usd -> total_usd; hashes
-and inference_status are explicit. H1 supplies ACCESS_FREE's paired delta vs
-NOACCESS. Other comparisons, scenario deltas and family means remain in the
-bundle's `comparisons` field, with their actual direction; they are never relabelled
-as a different comparison. D3's reconciled provisional renderer retains complete
-comparisons (including scenario deltas and family means) in JSONL and renders
-their summary intervals in Markdown/HTML.
-Unknown process rates remain NOT_MEASURED; raw supplied counts remain attached.
+D3 maps agent_id -> agent, miss_rate_percentile_interval -> miss_rate_ci95,
+outside_changes_per_episode -> outside_region and protected_changes_per_episode
+-> protected. H1 supplies ACCESS_FREE's paired delta vs NOACCESS. Other
+comparisons retain their actual direction. Complete comparisons (including
+scenario deltas and family means) remain in JSONL, with summary intervals in
+Markdown/HTML. Unknown process rates remain NOT_MEASURED; supplied counts remain
+attached. D4 does not duplicate those report calculations or mappings.
 
 D3 recomputes report costs from ALL episode attempt rows. A missing attempt cost
 or empty attempt list remains unknown; a GradeRow total cannot override that.
@@ -107,8 +104,9 @@ Model replay receipts currently carry unknown costs, not zero billing evidence.
 Do not populate attempt costs from an aggregate. D3 renders every scheduled slot;
 its current label distinguishes missing episodes from present unscored episodes,
 while the metrics adapter suppresses estimates for both when grades are absent.
-These mappings were inspected against provisional unaccepted sibling source;
-they still need integrated runtime validation and final contract freeze.
+Input revision: integrated D1/D2/D3 master cbb56097588ff4f3e9d71c2a3bfd29316c66a51d
+(INTEGRATION-R4). These source mappings still need integrated runtime validation
+and final contract freeze.
 
 Deferred: runtime hand-computed matrices, seeded bootstrap reproducibility,
 incomplete-grid/resume scenarios, invalid input cases, integrated D1/D2/D3 adapters,
