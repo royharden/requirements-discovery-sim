@@ -12,7 +12,7 @@ from .outcomes import GradeRow, ScheduledSlot, cell_faults, index_records
 def paired_comparison(
     slots: Sequence[ScheduledSlot], rows: Sequence[GradeRow], *, agent_id: str,
     left_cell: str = "ACCESS_FREE", right_cell: str = "HIDDEN_NOACCESS",
-    seed: int = 0,
+    seed: int = 2201,
 ) -> dict[str, object]:
     """Return left-minus-right miss rate; lower means fewer misses.
 

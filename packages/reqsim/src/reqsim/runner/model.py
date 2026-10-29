@@ -75,6 +75,12 @@ class ModelRunner:
         self._messages: list[dict[str, str]] = []
         self._results: list[ProviderResult] = []
         self._step = 0
+        self._dispatch_blocked = False
+
+    def _guard_dispatch(self) -> None:
+        if self._dispatch_blocked or self.ledger.ambiguous_attempts:
+            self._dispatch_blocked = True
+            raise RuntimeError("ambiguous or failed attempt: reconciliation required; no dispatch")
 
     def start(self, spec: Mapping) -> None:
         if self._spec is not None:
@@ -89,8 +95,7 @@ class ModelRunner:
         maximum = spec.get("max_steps", 30)
         if type(maximum) is not int or not 1 <= maximum <= 30:
             raise ValueError("max_steps exceeds frozen protocol")
-        if self.ledger.ambiguous_attempts:
-            raise RuntimeError("ambiguous started attempt: reconciliation required; no dispatch")
+        self._guard_dispatch()
         self._spec = dict(spec, max_steps=maximum)
         self._messages = [{"role": "system", "content": self.prompt}]
         self._results = []
@@ -99,6 +104,7 @@ class ModelRunner:
     def next_action(self, observation: object) -> object:
         if self._spec is None:
             raise RuntimeError("runner not started")
+        self._guard_dispatch()
         if self._step >= self._spec["max_steps"]:
             raise ModelStepLimit("provider step cap reached; preserve last valid register")
         public = dict(self.project_observation(observation))
@@ -108,6 +114,11 @@ class ModelRunner:
         encoded = json.dumps(public, sort_keys=True, separators=(",", ":"), allow_nan=False)
         attempt_id = sha256(f"{self._spec['trial_id']}:{self._step}".encode()).hexdigest()
         planned = PlannedAttempt(attempt_id, self._spec["trial_id"], self._step, self._spec["model"])
+        # Projection is injected, so check again immediately before starting an attempt.
+        self._guard_dispatch()
+        # Only successful settlement clears this latch; start/finish never reset it.
+        # This also covers ledger writes that fail after partially persisting an event.
+        self._dispatch_blocked = True
         self.ledger.begin(planned)
         self._step += 1  # Invalid output still consumes a provider step.
         self._messages.append({"role": "user", "content": encoded})
@@ -122,6 +133,7 @@ class ModelRunner:
             self.ledger.mark_unknown(attempt_id, "provider identity mismatch")
             raise RuntimeError("provider returned a different model or attempt identity")
         self.ledger.settle(attempt_id, result.usage)
+        self._dispatch_blocked = False
         try:
             action = json.loads(result.raw_output, object_pairs_hook=_unique_object,
                                 parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))

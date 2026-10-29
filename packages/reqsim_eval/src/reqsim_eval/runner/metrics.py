@@ -17,7 +17,7 @@ from typing import Mapping
 from reqsim_eval.metrics import GradeRow, ScheduledSlot, paired_comparison, summarize
 
 
-def aggregate(document: Mapping[str, object], *, bootstrap_seed: int = 0) -> dict[str, object]:
+def aggregate(document: Mapping[str, object], *, bootstrap_seed: int = 2201) -> dict[str, object]:
     if set(document) != {"slots", "grades"}:
         raise ValueError("expected exactly slots and grades")
     if not isinstance(document["slots"], list) or not isinstance(document["grades"], list):
@@ -46,7 +46,7 @@ def metrics_main(argv: list[str] | None = None) -> int:
     """D1 CLI may lazily dispatch `metrics` here after integration."""
     parser = argparse.ArgumentParser(description="Aggregate explicit planned slots and grader exports")
     parser.add_argument("input", type=Path)
-    parser.add_argument("--bootstrap-seed", type=int, default=0)
+    parser.add_argument("--bootstrap-seed", type=int, default=2201)
     args = parser.parse_args(argv)
     document = json.loads(args.input.read_text(encoding="utf-8"))
     if not isinstance(document, dict):

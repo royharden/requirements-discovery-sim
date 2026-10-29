@@ -156,7 +156,7 @@ def cell_faults(slots: Sequence[ScheduledSlot], rows: Mapping[str, GradeRow]) ->
 
 
 def summarize(
-    slots: Sequence[ScheduledSlot], rows: Sequence[GradeRow], *, bootstrap_seed: int = 0
+    slots: Sequence[ScheduledSlot], rows: Sequence[GradeRow], *, bootstrap_seed: int = 2201
 ) -> list[dict[str, object]]:
     """Table-A components; all scheduled episodes remain the common denominator.
 

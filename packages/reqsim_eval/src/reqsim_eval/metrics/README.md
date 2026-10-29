@@ -28,8 +28,8 @@ Process counters are caller-supplied nonnegative integers; omitted counters are
 unknown, not implicitly zero. Provide explicit zeros for known absent events.
 Disclosure/ask counts remain labelled matcher-mediated.
 
-APIs: `summarize(slots, rows, bootstrap_seed=0)` yields Table A components;
-`paired_comparison(..., agent_id=..., left_cell=..., right_cell=..., seed=0)`
+APIs: `summarize(slots, rows, bootstrap_seed=2201)` yields Table A components;
+`paired_comparison(..., agent_id=..., left_cell=..., right_cell=..., seed=2201)`
 yields a left-minus-right primary miss-rate difference. Repeats average within
 scenario first. Positive scenarios receive equal weight, preserving family sample
 sizes in a seeded 10,000-draw percentile bootstrap. Every scenario delta and
@@ -38,6 +38,9 @@ scenarios are excluded only from primary miss means, and remain in guard and
 clean-success denominators. Missing/corrupt records suppress affected-cell
 inference, including pairs; rows are never selectively dropped. Samples and study
 admission status are not inferred from statistics.
+
+All metric entry points, including `aggregate` and the CLI's `--bootstrap-seed`,
+default to the preregistered seed 2201.
 
 `reqsim_eval.runner.metrics.aggregate({"slots": [...], "grades": [...]})`
 constructs these records from JSON mappings and returns summary plus H1, H2 and
