@@ -1,0 +1,28 @@
+{
+  "family_count": 6,
+  "label": "DEV / SYNTHETIC / UNVERIFIED",
+  "provenance": {
+    "author": "0E01_Codex_gpt-61-sol_Sub_DataAuthor",
+    "created_date": "2026-10-29",
+    "model_assistance": "GPT-6.1 Sol; authored synthetic development material",
+    "notes": "Original fictional meal-kit policy; no real people, client data, prior-art text or held-out material. Runtime and independent verification NOT RUN. Data licence PENDING - needs Roy (RD-15).",
+    "source": "original-synthetic"
+  },
+  "question_count": 144,
+  "scenario_ids": [
+    "dev-skip-a",
+    "dev-skip-b",
+    "dev-substitute-a",
+    "dev-substitute-b",
+    "dev-pause-a",
+    "dev-pause-b",
+    "dev-address-a",
+    "dev-address-b",
+    "dev-gift-a",
+    "dev-gift-b",
+    "dev-cancel-a",
+    "dev-cancel-b"
+  ],
+  "verification": "NOT_RUN",
+  "witness_count": 6
+}

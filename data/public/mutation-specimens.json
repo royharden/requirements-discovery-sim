@@ -1,0 +1,21 @@
+{
+  "status": "SAMPLE / SIMULATED specimen source; NOT EXECUTED",
+  "provenance": {
+    "source": "original-synthetic",
+    "author": "0D98_Codex_gpt-61-sol_N20M22DL1_D1",
+    "created_date": "2026-10-29",
+    "model_assistance": "GPT-6.1 Sol",
+    "notes": "Illustrative DSL mutation expectations written separately from the grader; no held-out data. Licence PENDING - needs Roy. These minimal predicate specimens are not complete ScenarioSpec documents."
+  },
+  "specimens": [
+    {"id":"whitespace-is-significant","before":{"R":{"text":"promise"}},"final":{"R":{"text":" promise "}},"predicate":{"op":"unchanged","ref":{"requirement_id":"R","clause":"text"}},"expected":false,"what_bug_this_catches":"Trimming strings would hide a final-state collateral change."},
+    {"id":"reordered-clauses","before":{"R":{"left":1,"right":2}},"final":{"R":{"right":2,"left":1}},"predicate":{"op":"all","children":[{"op":"unchanged","ref":{"requirement_id":"R","clause":"left"}},{"op":"unchanged","ref":{"requirement_id":"R","clause":"right"}}]},"expected":true,"what_bug_this_catches":"Object order cannot create a changed cell."},
+    {"id":"deleted-requirement","before":{"R":{"value":1}},"final":{},"predicate":{"op":"exists","ref":{"requirement_id":"R","clause":"value"}},"expected":false,"what_bug_this_catches":"Deletion cannot satisfy an existence obligation."},
+    {"id":"delete-readd-equal","before":{"R":{"value":1}},"final":{"R":{"value":1}},"process_note":"Delete R/value then restore integer 1; process history is separate.","predicate":{"op":"unchanged","ref":{"requirement_id":"R","clause":"value"}},"expected":true,"what_bug_this_catches":"Transient edits do not change final-state unchanged semantics."},
+    {"id":"missing-both","before":{},"final":{},"predicate":{"op":"unchanged","ref":{"requirement_id":"R","clause":"value"}},"expected":true,"what_bug_this_catches":"Absence on both sides is unchanged."},
+    {"id":"alternative-valid-register","before":{"R":{"value":5}},"final":{"R":{"value":4}},"predicate":{"op":"in","ref":{"requirement_id":"R","clause":"value"},"values":[3,4]},"expected":true,"what_bug_this_catches":"A valid alternative need not equal an example solution."},
+    {"id":"inclusive-integer-bounds","before":{"R":{"value":0}},"final":{"R":{"value":4}},"predicate":{"op":"all","children":[{"op":"ge","ref":{"requirement_id":"R","clause":"value"},"value":4},{"op":"le","ref":{"requirement_id":"R","clause":"value"},"value":4}]},"expected":true,"what_bug_this_catches":"Ordered integer bounds are inclusive."},
+    {"id":"implication-vacuous","before":{"R":{"enabled":false,"value":0}},"final":{"R":{"enabled":false,"value":0}},"predicate":{"op":"implies","antecedent":{"op":"eq","ref":{"requirement_id":"R","clause":"enabled"},"value":true},"consequent":{"op":"eq","ref":{"requirement_id":"R","clause":"value"},"value":4}},"expected":true,"what_bug_this_catches":"A false premise makes implication true; the conclusion leaf still needs a trace."},
+    {"id":"disjunction","before":{"R":{"value":0}},"final":{"R":{"value":4}},"predicate":{"op":"any","children":[{"op":"eq","ref":{"requirement_id":"R","clause":"value"},"value":3},{"op":"eq","ref":{"requirement_id":"R","clause":"value"},"value":4}]},"expected":true,"what_bug_this_catches":"Disjunction succeeds on either alternative while recording all leaves."}
+  ]
+}

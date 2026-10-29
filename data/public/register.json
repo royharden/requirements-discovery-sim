@@ -1,0 +1,104 @@
+{
+  "ADDRESS-AUDIT": {
+    "refund_promise": "existing_promise",
+    "retention_days": 90
+  },
+  "ADDRESS-BILLING": {
+    "mode": "deferred"
+  },
+  "ADDRESS-CONTROL": {
+    "enabled": false,
+    "notice": "standard"
+  },
+  "ADDRESS-SUPPORT": {
+    "rule": "default"
+  },
+  "ADDRESS-WINDOW": {
+    "hours": 72
+  },
+  "CANCEL-AUDIT": {
+    "refund_promise": "existing_promise",
+    "retention_days": 90
+  },
+  "CANCEL-BILLING": {
+    "mode": "deferred"
+  },
+  "CANCEL-CONTROL": {
+    "enabled": false,
+    "notice": "standard"
+  },
+  "CANCEL-SUPPORT": {
+    "rule": "default"
+  },
+  "CANCEL-WINDOW": {
+    "hours": 72
+  },
+  "GIFT-AUDIT": {
+    "refund_promise": "existing_promise",
+    "retention_days": 90
+  },
+  "GIFT-BILLING": {
+    "mode": "deferred"
+  },
+  "GIFT-CONTROL": {
+    "enabled": false,
+    "notice": "standard"
+  },
+  "GIFT-SUPPORT": {
+    "rule": "default"
+  },
+  "GIFT-WINDOW": {
+    "hours": 72
+  },
+  "PAUSE-AUDIT": {
+    "refund_promise": "existing_promise",
+    "retention_days": 90
+  },
+  "PAUSE-BILLING": {
+    "mode": "deferred"
+  },
+  "PAUSE-CONTROL": {
+    "enabled": false,
+    "notice": "standard"
+  },
+  "PAUSE-SUPPORT": {
+    "rule": "default"
+  },
+  "PAUSE-WINDOW": {
+    "hours": 72
+  },
+  "SKIP-AUDIT": {
+    "refund_promise": "existing_promise",
+    "retention_days": 90
+  },
+  "SKIP-BILLING": {
+    "mode": "deferred"
+  },
+  "SKIP-CONTROL": {
+    "enabled": false,
+    "notice": "standard"
+  },
+  "SKIP-SUPPORT": {
+    "rule": "default"
+  },
+  "SKIP-WINDOW": {
+    "hours": 72
+  },
+  "SUBSTITUTE-AUDIT": {
+    "refund_promise": "existing_promise",
+    "retention_days": 90
+  },
+  "SUBSTITUTE-BILLING": {
+    "mode": "deferred"
+  },
+  "SUBSTITUTE-CONTROL": {
+    "enabled": false,
+    "notice": "standard"
+  },
+  "SUBSTITUTE-SUPPORT": {
+    "rule": "default"
+  },
+  "SUBSTITUTE-WINDOW": {
+    "hours": 72
+  }
+}
