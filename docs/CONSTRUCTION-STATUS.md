@@ -1,6 +1,6 @@
 # Construction status — 2026-10-29
 
-The source construction phase is complete. All source packages were accepted for Dirty Mode construction - runtime unverified. This is not product, runtime, independent custody, benchmark, study or release acceptance. No application commands, tests, builds, installs, services or model calls were executed during this phase. No results were generated, no money spent and nothing pushed or published.
+The source construction baseline is integrated; closeout remains in progress while the affected SAMPLE campaign successor receives its final static disposition. Source packages were accepted for Dirty Mode construction - runtime unverified. This is not product, runtime, independent custody, benchmark, study or release acceptance. No application commands, tests, builds, installs, services or model calls were executed during this phase. No results were generated, no money spent and nothing pushed or published.
 
 Source includes strict public/private schema boundaries, synthetic public samples and development corpus, final-state grading, SQLite register/replay/controller code, reference agents, scripted stakeholders and matchers, replay-only provider adapters, record-only accounting, full-slot grid code, metrics/report/integrity adapters and two package layouts. `reqsim-eval sample-campaign` is authored as a trusted evaluator composition for the three original SAMPLE scenarios with explicit resource paths. Its command and imports have not run. Live adapters refuse; account keys and budgets are absent.
 
