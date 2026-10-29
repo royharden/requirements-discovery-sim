@@ -1,6 +1,9 @@
 # Frozen export reports and integrity
 
-Construction source only: runtime unverified. No numbers have been measured.
+Focused local NORMAL-mode tests now exercise deterministic report regeneration,
+escaping, Decimal-context independence, failed-attempt and unknown costs,
+missing slots, a real grid adapter, joined controller/broker output and integrity
+missing/extra/flipped controls. No held-out or agent study numbers are asserted.
 G0/G1/G2, independent custody/verifier, pilot and study remain pending. This
 reporter consumes immutable JSON exports and never reads a live SQLite database,
 runs an episode, grades a register, or changes an outcome.
@@ -89,7 +92,7 @@ The exact total remains visible even when its derived quotient is rounded.
 These derived displays do not certify billing evidence. No missing clean-success
 label is inferred from a completed grid status or an aggregate success rate.
 
-## D4 source mapping (provisional; runtime unverified)
+## D4 source mapping (provisional; focused local adapter validation)
 
 The reconciled producers are `reqsim.runner.grid.Slot`, `run_grid`, and
 `reqsim_eval.runner.metrics.aggregate`. Supply immutable JSON mappings, never
