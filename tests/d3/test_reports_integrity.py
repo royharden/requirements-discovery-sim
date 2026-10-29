@@ -109,6 +109,92 @@ def test_sample_producer_flags_cannot_grant_study_inference(sample):
         assert record["admission"] == "NOT_ASSESSED_BY_REPORTER"
 
 
+@pytest.mark.parametrize("sample", [True, False])
+@pytest.mark.parametrize("incomplete", [True, False])
+@pytest.mark.parametrize("producer_permission", [True, False])
+def test_missing_slot_permission_matrix(sample, incomplete, producer_permission, tmp_path):
+    """INT v3: missing NOACCESS slot must revoke an orphaned true outcome flag."""
+    source = bundle()
+    source["sample"] = sample
+    source["schedule"][1]["cell"] = "HIDDEN_NOACCESS"
+    source["episodes"][1]["attempts"][0]["cost_usd"] = None
+    source["outcomes"] = [dict(agent="literal", cell=cell, inference_allowed=producer_permission, inference_status="ALLOWED_BY_PRODUCER" if producer_permission else "SUPPRESSED_BY_PRODUCER", paired_delta_vs_noaccess=.25, paired_delta_ci95=[.1, .4]) for cell in ("FULL", "HIDDEN_NOACCESS")]
+    source["comparisons"] = [dict(agent_id="literal", left_cell="FULL", right_cell="HIDDEN_NOACCESS", direction="left_minus_right", mean_delta=.25, percentile_interval=[.1, .4], interval_excludes_zero=True, inference_allowed=producer_permission)]
+    source["grid_export"] = dict(format="reqsim-grid-v1", inference_allowed=producer_permission, producer_note="raw input retained")
+    source["input_hashes"] = {"data_hash": "a" * 64}
+    if incomplete:
+        source["episodes"].pop()
+    original = deepcopy(source)
+    artifacts = render_reports(source)
+    assert source == original
+    records = [json.loads(line) for line in artifacts.jsonl.splitlines()]
+    assert len(records) == 2
+    assert all(row["grid_provenance"] == source["grid_export"] for row in records)
+    assert all(row["input_hashes"] == source["input_hashes"] for row in records)
+    outcomes, comparisons = records[0]["outcomes"], records[0]["comparisons"]
+    expected_permission = producer_permission and not sample and not incomplete
+    assert all(row["inference_allowed"] is expected_permission for row in outcomes)
+    assert all(row["inference_allowed"] is expected_permission for row in comparisons)
+    if incomplete:
+        assert records[1]["status"] == "MISSING"
+        assert "MISSING_SLOT" in artifacts.html
+        assert all(row["inference_status"] == "SUPPRESSED_MISSING_SLOT" for row in outcomes)
+        assert all(row["paired_delta_vs_noaccess"] == row["paired_delta_ci95"] == "SUPPRESSED_MISSING_SLOT" for row in outcomes)
+    else:
+        assert records[1]["episode"]["status"] == "failed"
+        assert records[1]["total_usd"] is None
+        assert records[1]["episode"]["failures"][0]["code"] == "F13"
+    if not expected_permission:
+        assert comparisons[0]["mean_delta"] is None
+        assert comparisons[0]["percentile_interval"] is None
+        assert comparisons[0]["interval_excludes_zero"] is None
+    frozen = tmp_path / "frozen.json"
+    frozen.write_text(json.dumps(source), encoding="utf-8")
+    regenerated = render_reports(load_export(frozen))
+    assert regenerated == artifacts
+    first = write_reports(artifacts, tmp_path / "first")
+    second = write_reports(regenerated, tmp_path / "second")
+    assert [p.read_bytes() for p in first] == [p.read_bytes() for p in second]
+
+
+@pytest.mark.parametrize("grid_status", ["pending", "started", "unscored"])
+def test_incomplete_grid_status_revokes_non_sample_permission(grid_status):
+    source = bundle()
+    source["sample"] = False
+    source["schedule"][1]["grid_status"] = grid_status
+    source["outcomes"][0].update(inference_allowed=True)
+    source["episodes"][1]["status"] = grid_status
+    if grid_status == "pending":
+        source["episodes"].pop()
+    records = [json.loads(line) for line in render_reports(source).jsonl.splitlines()]
+    assert records[0]["outcomes"][0]["inference_allowed"] is False
+    assert records[0]["outcomes"][0]["inference_status"] == "SUPPRESSED_MISSING_SLOT"
+
+
+def test_actual_halted_grid_cannot_retain_stale_metrics_permission(tmp_path):
+    from reqsim.runner.grid import make_schedule, run_grid, REQUIRED_PINS
+
+    slots = make_schedule(scenario_ids=["control"], agent_ids=["literal"], repeats=1, seed=1)
+    pins = {name: "a" * 64 for name in REQUIRED_PINS}
+
+    def fail_episode(slot):
+        raise RuntimeError("authored local interrupted-campaign control")
+
+    grid = run_grid(schedule=slots, input_pins=pins, output_dir=tmp_path / "halted", episode_runner=fail_episode)
+    assert {row["status"] for row in grid["rows"]} == {"unscored", "pending"}
+    metrics = dict(schema="reqsim-metrics-provisional-v1", outcomes=[dict(agent_id="literal", cell=slot.cell, planned=1, inference_allowed=True) for slot in slots], comparisons=[dict(agent_id="literal", left_cell="ACCESS_FREE", right_cell="HIDDEN_NOACCESS", direction="left_minus_right", mean_delta=.25, percentile_interval=[.1, .4], interval_excludes_zero=True, inference_allowed=True)])
+    source = grid_report_bundle(grid, sample=False, input_hashes=pins, metrics=metrics)
+    artifacts = render_reports(source)
+    records = [json.loads(line) for line in artifacts.jsonl.splitlines()]
+    assert len(records) == 4 and sum(row["status"] == "MISSING" for row in records) == 3
+    assert all(row["inference_allowed"] is False for record in records for row in record["outcomes"])
+    assert all(row["inference_allowed"] is False for record in records for row in record["comparisons"])
+    assert all(record["grid_provenance"]["ambiguous_slots"] == grid["ambiguous_slots"] for record in records)
+    frozen = tmp_path / "frozen.json"
+    frozen.write_text(json.dumps(source), encoding="utf-8")
+    assert render_reports(load_export(frozen)) == artifacts
+
+
 def test_actual_sample_campaign_report_is_descriptive_only(tmp_path):
     """Exercise the baseline observation through real grader/grid/report seams."""
     from reqsim_eval.runner.campaign import run_sample_campaign
