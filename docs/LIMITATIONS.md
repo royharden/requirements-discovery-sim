@@ -34,5 +34,7 @@ No composite, leaderboard, person rating or hiring score. No claim of novelty ov
 TheAgentCompany, Ambig-SWE/InteractiveSWEAgents or tau2-bench. No silent exclusions,
 lowered matcher floors, post-opening tuning, fabricated costs or independent-pass claims.
 Jev, generative matchers, live studies, adaptive oracle and publication remain outside
-this construction. Source rights remain pending. Runtime, wheel isolation, adversarial
-checks, replay and performance are unverified.
+this scope. Source rights remain pending. NORMAL local validation exercises keyless
+SAMPLE runtime, wheel isolation, replay and adversarial controls; it establishes no
+held-out study result, model effect, S3 monetary authority or independent gate pass.
+Docker parity, deployment and broader performance remain unverified.

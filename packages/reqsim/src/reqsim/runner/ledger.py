@@ -18,6 +18,19 @@ class LiveReservationUnavailable(RuntimeError):
     pass
 
 
+def _unique_object(pairs: list[tuple[str, object]]) -> dict:
+    record = {}
+    for key, value in pairs:
+        if key in record:
+            raise ValueError("duplicate journal JSON key")
+        record[key] = value
+    return record
+
+
+def _reject_constant(value: str) -> None:
+    raise ValueError("nonfinite journal JSON value")
+
+
 @dataclass(frozen=True)
 class PlannedAttempt:
     attempt_id: str
@@ -45,7 +58,7 @@ class RecordOnlyLedger:
             for line in self.path.read_text(encoding="utf-8").splitlines():
                 if not line:
                     raise ValueError("empty journal record; reconciliation required")
-                event = json.loads(line)
+                event = json.loads(line, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
                 self._validate_event(event)
                 self._events.append(event)
 
@@ -55,8 +68,20 @@ class RecordOnlyLedger:
         )
 
     def _validate_event(self, event: dict) -> None:
+        if not isinstance(event, dict):
+            raise ValueError("journal record must be an object")
+        # Python's JSON decoder can turn exponent overflow (1e999) into infinity
+        # without invoking parse_constant. Recovery must apply the write boundary too.
+        json.dumps(event, allow_nan=False)
         if event.get("kind") not in {"started", "settled", "unknown"}:
             raise ValueError("unknown journal event")
+        fields = {
+            "started": {"kind", "attempt_id", "planned"},
+            "settled": {"kind", "attempt_id", "usage", "cost_usd", "simulated"},
+            "unknown": {"kind", "attempt_id", "reason", "cost_usd"},
+        }
+        if set(event) != fields[event["kind"]]:
+            raise ValueError("journal event fields disagree with record-only contract")
         if not isinstance(event.get("attempt_id"), str) or not event["attempt_id"]:
             raise ValueError("missing attempt identity")
         previous = self.events_for(event["attempt_id"])
@@ -70,13 +95,18 @@ class RecordOnlyLedger:
         elif len(previous) != 1 or previous[0]["kind"] != "started":
             raise ValueError("terminal record without exactly one start")
         elif event["kind"] == "settled":
+            if event["simulated"] is not True:
+                raise ValueError("record-only settlement must remain simulated")
             if event.get("usage") is not None:
                 Usage(**event["usage"])
             if event.get("cost_usd") is not None:
                 raise ValueError("record-only journal must not claim priced cost")
+        elif (event["cost_usd"] is not None or not isinstance(event["reason"], str)
+              or not event["reason"]):
+            raise ValueError("unknown settlement requires reason and unknown cost")
 
     def _validate_plan(self, attempt: PlannedAttempt) -> None:
-        if not attempt.trial_id or not attempt.model:
+        if any(not isinstance(value, str) or not value for value in (attempt.trial_id, attempt.model)):
             raise ValueError("trial and model identities required")
         if type(attempt.step) is not int or attempt.step < 0:
             raise ValueError("invalid logical step")
