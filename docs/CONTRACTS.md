@@ -215,9 +215,11 @@ loaded implicitly. Optional D3 source is still provisional pending INT acceptanc
 ## Trusted SAMPLE campaign (R4 source, activation NOT RUN)
 
 At R4 baseline `cbb56097588ff4f3e9d71c2a3bfd29316c66a51d`, D2 and D3 are
-accepted construction source. The earlier optional-D3 provisional qualification
-above is superseded for those integrated bytes. D4's new evaluator adapters remain
-pending integration. `reqsim_eval.runner.campaign.run_sample_campaign` is the
+accepted construction source. R5 baseline
+`2604f94d9ef9e3bd05db872609eee1555df4a6c3` also integrates D4's reviewed
+`04941e218fac1feafc0be0f817517b24a5bcdcfa` adapters. Earlier provisional D3/D4
+qualifications are superseded for those accepted construction bytes.
+`reqsim_eval.runner.campaign.run_sample_campaign` is the
 single trusted SAMPLE composition entrypoint; no runtime distribution imports
 private evaluator schemas or grading code.
 
@@ -255,24 +257,31 @@ D1 grades the final exported `register` directly, including aborts. D2
 `verify_snapshot` checks the exact snapshot fields against events before explicit
 integrity/status evidence is passed to D4 `runner.adapters.grade_row`. That
 helper owns the GradeRow translation; no alternate calculation lives here.
-The campaign exports both the actual grade and `asdict(GradeRow)` plus explicit
-episode clean_success (false on integrity failure). A grading refusal preserves
+The campaign exports both the actual grade and `asdict(GradeRow)`; the final
+report helper supplies explicit clean_success from valid GradeRows only,
+leaving it unknown when integrity/grade evidence is unavailable. Raw grid results
+retain clean_success=null pending that authoritative report adaptation.
+A grading refusal preserves
 the actual final state but omits the metrics row, suppressing inference. No
 unscored row, missing slot, abort or interrupted dispatch becomes success.
 The grid keeps every schedule row and never retries an ambiguous started slot;
 this campaign requires a fresh output directory and does not automatically resume.
 
-`aggregate` computes metrics from full enriched schedule plus available grade
-rows; D3 `grid_report_bundle(grid, sample=True, input_hashes=..., metrics=...)`
-owns the report mapping, then `render_reports/write_reports` write the SAMPLE
-report. Missing D4 grade/slot helpers or D3 report adapter refuse before output
-creation. D4 helpers were inspected provisionally at successor
-`04941e218fac1feafc0be0f817517b24a5bcdcfa`; combined compatibility remains unverified
-until that owner packet is accepted/integrated and activation is authorized.
+D4 `runner.adapters.report_bundle(enriched_slots, grades, grid_result=grid,
+input_hashes=..., sample=True, bootstrap_seed=...)` owns the combined metrics/report
+composition: it invokes `aggregate` and D3 `grid_report_bundle`, preserves the
+actual grid, verifies slot/status joins and removes legacy nested grade
+clean-success fallbacks. D1 does not duplicate that mapping or aggregate twice.
+Then D3 `render_reports/write_reports` write the SAMPLE report. Missing D4
+grade/slot/combined-report helpers or D3 renderer refuse before output creation.
+All helper source is now integrated; actual joined execution remains unverified
+and requires later authorized activation.
 
 Outputs are new `sample-inputs.json`, `sample-grid.json`, `sample-grades.json`,
 `sample-metrics.json`, `sample-report-bundle.json`, `sample-summary.json`, and D3
-reports. Export envelopes explicitly say SAMPLE / SIMULATED, runtime unverified,
+reports. sample-metrics.json contains report-adapted `outcomes` and `comparisons`
+from the combined helper, not a raw `aggregate` input/output document; its explicit
+format is `report-adapted-metrics`. Export envelopes explicitly say SAMPLE / SIMULATED, runtime unverified,
 descriptive only, admission PENDING. D4's `internal-sample-grid/` is an internal
 recovery journal scoped by sample-inputs.json; it is not a study/result export.
 Grid/final-state and grade snapshots are preserved before aggregation/reporting,

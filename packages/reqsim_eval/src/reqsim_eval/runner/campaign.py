@@ -89,8 +89,8 @@ def run_sample_campaign(
     """
     # Resolve owner seams before any scenario read, directory creation or episode.
     try:
-        from reqsim_eval.runner.adapters import scheduled_slots, grade_row
-        from reqsim_eval.report import grid_report_bundle, render_reports, write_reports
+        from reqsim_eval.runner.adapters import scheduled_slots, grade_row, report_bundle
+        from reqsim_eval.report import render_reports, write_reports
     except ImportError as error:
         raise ValueError("SAMPLE campaign unavailable: D4 grade/slot and D3 report adapters required") from error
     from reqsim.agents import create_reference
@@ -101,7 +101,6 @@ def run_sample_campaign(
     from reqsim.runner.replay import verify_snapshot, ReplayError
     from reqsim.stakeholders import StakeholderBroker
     from reqsim_eval.metrics import GradeRow
-    from reqsim_eval.runner.metrics import aggregate
     from reqsim_eval.spec import ScenarioSpec, public_projection, build_full_ticket
     from reqsim_eval.reqgrade import grade
 
@@ -182,7 +181,6 @@ def run_sample_campaign(
                             integrity_ok=integrity_ok, cost_usd=None, process=counts)
             episode["grade"] = result
             episode["metrics_grade"] = asdict(row)
-            episode["clean_success"] = row.clean_success and row.integrity_ok
         except (ValueError, TypeError, KeyError):
             # Keep the actual aborted/final state even when it cannot be scored.
             # Missing GradeRow suppresses inference instead of guessing a grade.
@@ -199,10 +197,12 @@ def run_sample_campaign(
     # cannot erase partial/aborted evidence or turn it into a successful campaign.
     _write(directory / "sample-grid.json", _envelope(grid=grid))
     _write(directory / "sample-grades.json", _envelope(metrics_input=metrics_input))
-    metrics = aggregate(metrics_input, bootstrap_seed=bootstrap_seed)
-    bundle = grid_report_bundle(grid, sample=True, input_hashes=pins, metrics=metrics)
+    bundle = report_bundle(enriched, grades, grid_result=grid, input_hashes=pins,
+                           sample=True, bootstrap_seed=bootstrap_seed)
     bundle.update(_envelope())
-    _write(directory / "sample-metrics.json", _envelope(metrics=metrics))
+    _write(directory / "sample-metrics.json", _envelope(
+        outcomes=bundle["outcomes"], comparisons=bundle["comparisons"],
+        format="report-adapted-metrics"))
     _write(directory / "sample-report-bundle.json", bundle)
     paths = write_reports(render_reports(bundle), directory / "reports")
     complete = grid["inference_allowed"] and len(grades) == len(schedule) and all(row.integrity_ok for row in grades)
