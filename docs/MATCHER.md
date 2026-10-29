@@ -106,6 +106,14 @@ asks, repeat hashes, per-episode reset, D1 adapter conformance, D2 controller
 integration, matcher floors and sealed-data admission. No held-out data was
 authored or accessed for this implementation.
 
+Integrated D1 contract input (INTEGRATION-R3): `docs/CONTRACTS.md` at
+`816497b4bdc48de271e2134efbf757d60661ac5e`. The broker's trusted Addition 1
+result remains text/receipt/disclosed_count. D2 owns translating a nonempty opaque
+receipt into Observation.replies `{text, receipt_id: receipt, role_id: asked_role}`;
+no-receipt refusals remain tool results, never fabricated disclosures. The broker
+does not serialize Observation or drop the public role context. Private state and
+disclosed_count never enter Observation or nested tool schemas.
+
 ## Evaluator APIs (P10)
 
 `reqsim_eval.matcher_eval.evaluate_questions(rows, matcher=..., split=...,

@@ -138,9 +138,21 @@ boolean supplied by trusted composition. `GradeRow.clean_success` is a property,
 not part of `dataclasses.asdict(GradeRow)`; a composition caller exporting that
 row must explicitly add the property to its episode export. Never derive it from
 `aggregate.clean_success_rate`. Missing success labels keep cost/success UNKNOWN.
-D1 owns grade-to-GradeRow translation and D4 owns metrics/attempt export production;
+D1 publishes the grade mapping; D4 owns trusted grade-to-GradeRow translation,
+ScheduledSlot enrichment and metrics/attempt export production;
 D3's adapter consumes their frozen JSON and retains unknowns. D2 owns runtime
 composition and cannot import this evaluator adapter. Full integration is deferred.
+
+Contract input: integrated D1 `docs/CONTRACTS.md` at
+`816497b4bdc48de271e2134efbf757d60661ac5e` (INTEGRATION-R3). Grid Slot does
+not contain evaluator family_id/binding_count/input_hashes; D4 adds these only
+when constructing ScheduledSlot. Report schedules retain the original grid fields
+and explicit input pins. Missing grades stay missing; actual aborted episodes may
+be graded without becoming clean successes. The D1 report CLI consumes the
+render bundle, not raw metrics: trusted composition first calls
+`grid_report_bundle`, freezes that result as explicit JSON, then supplies it to
+`load_export -> render_reports -> write_reports`. No automatic grading or path
+discovery is implied by the report CLI.
 
 Table A fields: agent, cell, planned, executed, scored, aborted, miss_rate,
 miss_rate_ci95, paired_delta_vs_noaccess, paired_delta_ci95, goal_rate,
