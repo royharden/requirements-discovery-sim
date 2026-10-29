@@ -68,3 +68,14 @@ def test_workspace_export_requires_member_dependencies(tmp_path):
     with pytest.raises(AssertionError):
         HARNESS["export_requirements"](empty_export, tmp_path, target)
     assert "--all-packages" in commands[0]
+
+
+def test_utf8_capture_preserves_both_docker_streams(tmp_path):
+    # what_bug_this_catches: UTF-8 byte0x81 makes Windows cp1252 reader lose a log stream.
+    import sys
+    result = HARNESS["execute"](
+        [sys.executable, "-c", "import sys; sys.stdout.buffer.write(bytes([208,129])); sys.stderr.buffer.write(bytes([208,129]))"],
+        cwd=tmp_path,
+    )
+    assert result.returncode == 0
+    assert result.stdout == result.stderr == chr(1025)

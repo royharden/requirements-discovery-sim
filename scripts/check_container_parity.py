@@ -21,6 +21,13 @@ from time import perf_counter
 from zipfile import ZipFile
 
 
+def execute(command, *, cwd, env=None, timeout=900):
+    # Docker/BuildKit emits UTF-8 even when Windows' preferred codec is cp1252.
+    # Strict UTF-8 capture preserves both streams; decoding failures cannot
+    # silently erase the build log through subprocess's background reader.
+    return subprocess.run(command, cwd=cwd, encoding="utf-8", capture_output=True, env=env, timeout=timeout)
+
+
 def digest(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
 
@@ -165,7 +172,7 @@ def orchestrate(args):
     def run(*command, env=None, timeout=900):
         command = [str(part) for part in command]
         started = perf_counter()
-        result = subprocess.run(command, cwd=empty, text=True, capture_output=True, env=env, timeout=timeout)
+        result = execute(command, cwd=empty, env=env, timeout=timeout)
         records.append({"command": command, "exit_code": result.returncode,
                         "seconds": perf_counter() - started, "stdout": result.stdout, "stderr": result.stderr})
         (output / "commands.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
@@ -263,7 +270,7 @@ def orchestrate(args):
         "traces": len(host["evaluator"]["traces"]), "canonical_field_differences": differences,
         "comparison_scope": "every canonical snapshot/event/hash-sequence/final-register/grade field; exact types",
         "elapsed_seconds": perf_counter() - started_all, "commands": len(records),
-        "pending": ["final joined D3/config retest", "CI hosted execution", "contract freeze", "G0/G1/G2", "independent appointed verifier"],
+        "pending": ["INT combined acceptance", "CI hosted execution", "contract freeze", "G0/G1/G2", "independent appointed verifier"],
         "retention": "images and stopped named containers retained; no removal/pruning",
     }
     (output / "evidence.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
