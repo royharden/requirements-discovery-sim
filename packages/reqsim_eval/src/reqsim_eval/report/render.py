@@ -388,6 +388,7 @@ def render_reports(bundle: Mapping[str, Any]) -> ReportArtifacts:
             row["paired_delta_ci95"] = "SUPPRESSED_BY_PRODUCER"
             row["inference_status"] = "SUPPRESSED_BY_PRODUCER"
         if _text(row.get("cell")) in cells_incomplete or "HIDDEN_NOACCESS" in cells_incomplete:
+            row["inference_allowed"] = False
             row["paired_delta_vs_noaccess"] = "SUPPRESSED_MISSING_SLOT"
             row["paired_delta_ci95"] = "SUPPRESSED_MISSING_SLOT"
             row["inference_status"] = "SUPPRESSED_MISSING_SLOT"

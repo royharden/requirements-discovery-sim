@@ -77,6 +77,11 @@ Each SAMPLE JSONL record carries `interpretation=descriptive_only` and
 `grid_provenance` as historical input evidence; it never authorizes study inference.
 Non-SAMPLE records explicitly carry `admission=NOT_ASSESSED_BY_REPORTER`: producer
 assertions are not G0/G1/G2 admission. No renderer path decides those gates.
+For either SAMPLE or non-SAMPLE exports, an outcome affected by a missing slot
+or a pending/started/unscored grid record always has `inference_allowed=false`
+alongside `SUPPRESSED_MISSING_SLOT` and suppressed paired effects/intervals.
+This includes comparisons requiring an incomplete HIDDEN_NOACCESS cell. Complete
+non-SAMPLE producer assertions remain unchanged. Raw provenance is retained.
 Table A displayed total and per-clean-success costs are reconciled from all
 scheduled records matching that row's `agent` (or `agent_id`) and `cell`, overriding
 supplied aggregate costs. Missing episodes, absent attempts, or any unknown attempt
