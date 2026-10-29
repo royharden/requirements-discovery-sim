@@ -68,6 +68,15 @@ rate counts/status/value reject the bundle. Missing metric cells display
 The renderer never invents confidence intervals, success rates, zero costs or
 paired effects. D4 owns metrics and inference. Table A rows sort reference agents
 first; stable identifiers and canonical JSON determine all remaining ordering.
+SAMPLE outputs are always descriptive: every rendered outcome has
+`inference_allowed=false` and `SAMPLE_DESCRIPTIVE_ONLY`, with paired deltas and
+intervals suppressed; comparisons also have false inference permission and no
+paired effect/interval. Missing-slot suppression remains visible where applicable.
+Each SAMPLE JSONL record carries `interpretation=descriptive_only` and
+`admission=PENDING`. A producer's grid-completeness flag can remain inside raw
+`grid_provenance` as historical input evidence; it never authorizes study inference.
+Non-SAMPLE records explicitly carry `admission=NOT_ASSESSED_BY_REPORTER`: producer
+assertions are not G0/G1/G2 admission. No renderer path decides those gates.
 Table A displayed total and per-clean-success costs are reconciled from all
 scheduled records matching that row's `agent` (or `agent_id`) and `cell`, overriding
 supplied aggregate costs. Missing episodes, absent attempts, or any unknown attempt

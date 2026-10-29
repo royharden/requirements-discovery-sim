@@ -1,6 +1,7 @@
 from copy import deepcopy
 from decimal import localcontext, ROUND_DOWN
 import json
+from pathlib import Path
 
 import pytest
 
@@ -76,6 +77,60 @@ def test_missing_slot_preserved_and_inference_suppressed():
     assert records[0]["outcomes"][0]["paired_delta_vs_noaccess"] == "SUPPRESSED_MISSING_SLOT"
     assert records[0]["outcomes"][0]["total_usd"] is None
     assert "MISSING_SLOT" in artifacts.html
+
+
+@pytest.mark.parametrize("sample", [True, False])
+def test_sample_producer_flags_cannot_grant_study_inference(sample):
+    """INT baseline smoke: SAMPLE completion was displayed as inference allowed."""
+    source = bundle()
+    source["sample"] = sample
+    source["outcomes"][0].update(inference_allowed=True, inference_status="ALLOWED_BY_PRODUCER", paired_delta_vs_noaccess=.25, paired_delta_ci95=[.1, .4])
+    source["comparisons"] = [dict(agent_id="literal", left_cell="FULL", right_cell="HIDDEN_NOACCESS", direction="left_minus_right", mean_delta=.25, percentile_interval=[.1, .4], interval_excludes_zero=True, inference_allowed=True)]
+    original = deepcopy(source)
+    artifacts = render_reports(source)
+    assert source == original
+    record = json.loads(artifacts.jsonl.splitlines()[0])
+    outcome, comparison = record["outcomes"][0], record["comparisons"][0]
+    if sample:
+        assert outcome["inference_allowed"] is False
+        assert outcome["inference_status"] == "SAMPLE_DESCRIPTIVE_ONLY"
+        assert outcome["paired_delta_vs_noaccess"] == "SUPPRESSED_SAMPLE_DESCRIPTIVE_ONLY"
+        assert outcome["paired_delta_ci95"] == "SUPPRESSED_SAMPLE_DESCRIPTIVE_ONLY"
+        assert comparison["inference_allowed"] is False
+        assert comparison["mean_delta"] is None and comparison["percentile_interval"] is None
+        assert comparison["interval_excludes_zero"] is None
+        assert record["interpretation"] == "descriptive_only" and record["admission"] == "PENDING"
+        assert "ALLOWED_BY_PRODUCER" not in artifacts.html
+        assert r"SAMPLE\_DESCRIPTIVE\_ONLY" in artifacts.markdown
+    else:
+        # A producer assertion is preserved as testimony, never admission by renderer.
+        assert outcome["inference_status"] == "ALLOWED_BY_PRODUCER"
+        assert comparison["inference_allowed"] is True
+        assert record["admission"] == "NOT_ASSESSED_BY_REPORTER"
+
+
+def test_actual_sample_campaign_report_is_descriptive_only(tmp_path):
+    """Exercise the baseline observation through real grader/grid/report seams."""
+    from reqsim_eval.runner.campaign import run_sample_campaign
+
+    root = Path(__file__).resolve().parents[2]
+    output = tmp_path / "campaign"
+    summary = run_sample_campaign(sample_paths=[root / "data/public/samples/sample-01.json"], output_dir=output, prompt_path=root / "prompts/model-v1.md", schema_path=root / "packages/reqsim/src/reqsim/schemas/public.schema.json", protocol_path=root / "eval/protocol.yaml", agent_ids=["literal"])
+    assert summary["complete"] is True and summary["planned"] == summary["scored"] == 4
+    assert summary["admission"] == "PENDING"
+    records = [json.loads(line) for line in (output / "reports/results.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 4
+    for record in records:
+        assert record["admission"] == "PENDING" and record["interpretation"] == "descriptive_only"
+        assert record["outcomes"]
+        assert all(row["inference_allowed"] is False for row in record["outcomes"])
+        assert all(row["inference_allowed"] is False for row in record["comparisons"])
+    frozen = load_export(output / "sample-report-bundle.json")
+    regenerated = render_reports(frozen)
+    assert regenerated.jsonl == (output / "reports/results.jsonl").read_text(encoding="utf-8")
+    assert regenerated.markdown == (output / "reports/results.md").read_text(encoding="utf-8")
+    assert regenerated.html == (output / "reports/index.html").read_text(encoding="utf-8")
+    assert "ALLOWED_BY_PRODUCER" not in regenerated.html
 
 
 @pytest.mark.parametrize("mutation", [lambda b: b["episodes"].append(deepcopy(b["episodes"][0])), lambda b: b["episodes"][0].update(slot_id="unscheduled"), lambda b: b["episodes"][1]["attempts"][0].update(attempt_id="a"), lambda b: b["episodes"][0]["attempts"][0].update(cost_usd="NaN"), lambda b: b.update(input_hashes={"data": "wrong"}), lambda b: b.update(sample=False) or b["episodes"][0].update(sample=True)])
