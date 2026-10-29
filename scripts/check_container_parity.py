@@ -142,6 +142,16 @@ def worker(inputs: Path, runtime_only: bool):
     return {"environment": environment, "traces": traces}
 
 
+def export_requirements(run, repo: Path, target: Path):
+    # The workspace root is not a package: without --all-packages uv exports no
+    # member runtime dependencies. Refuse that case before building/installing.
+    run("uv", "export", "--project", repo, "--frozen", "--all-packages", "--no-dev",
+        "--no-emit-workspace", "--no-header", "--output-file", target)
+    requirements = target.read_text(encoding="utf-8")
+    assert "pydantic==2.11.7" in requirements and "jinja2==3.1.6" in requirements
+    assert "--hash=sha256:" in requirements, "locked dependency hashes required"
+
+
 def orchestrate(args):
     repo, output = args.repo.resolve(), args.output.resolve()
     assert not any("onedrive" in part.casefold() for part in output.parts), "scratch must be outside OneDrive"
@@ -178,8 +188,7 @@ def orchestrate(args):
     shutil.copyfile(repo / "scripts/check_container_parity.py", context / "check_container_parity.py")
     for name in ("sample-01.json", "sample-02.json", "sample-03.json"):
         shutil.copyfile(repo / "data/public/samples" / name, context / "inputs" / name)
-    run("uv", "export", "--project", repo, "--frozen", "--no-dev", "--no-emit-workspace",
-        "--no-header", "--output-file", context / "requirements.lock")
+    export_requirements(run, repo, context / "requirements.lock")
     for package in ("reqsim", "reqsim_eval"):
         run("uv", "build", "--project", repo, "--package", package, "--wheel", "--out-dir", context / "wheels")
     wheels = sorted((context / "wheels").glob("*.whl"))

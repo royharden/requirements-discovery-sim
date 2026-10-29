@@ -54,3 +54,17 @@ def test_inspection_refuses_weakened_container(case):
         document["State"]["ExitCode"] = 1
     with pytest.raises(AssertionError):
         check(document, "0E43", "d1-parity-test")
+
+
+def test_workspace_export_requires_member_dependencies(tmp_path):
+    # what_bug_this_catches: root-only uv export silently produces an empty dependency file.
+    target = tmp_path / "requirements.lock"
+    commands = []
+
+    def empty_export(*command):
+        commands.append(command)
+        target.write_text("", encoding="utf-8")
+
+    with pytest.raises(AssertionError):
+        HARNESS["export_requirements"](empty_export, tmp_path, target)
+    assert "--all-packages" in commands[0]
