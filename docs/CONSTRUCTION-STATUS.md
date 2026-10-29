@@ -1,10 +1,10 @@
 # Construction status — 2026-10-29
 
-The source construction baseline is integrated; closeout remains in progress while the affected SAMPLE campaign successor receives its final static disposition. Source packages were accepted for Dirty Mode construction - runtime unverified. This is not product, runtime, independent custody, benchmark, study or release acceptance. No application commands, tests, builds, installs, services or model calls were executed during this phase. No results were generated, no money spent and nothing pushed or published.
+Source construction and the assigned seam reconciliation are complete, including the affected SAMPLE campaign successor's final static disposition. Source packages were accepted for Dirty Mode construction - runtime unverified. This is not product, runtime, independent custody, benchmark, study or release acceptance. No application commands, tests, builds, installs, services or model calls were executed during this phase. No results were generated, no money spent and nothing pushed or published.
 
 Source includes strict public/private schema boundaries, synthetic public samples and development corpus, final-state grading, SQLite register/replay/controller code, reference agents, scripted stakeholders and matchers, replay-only provider adapters, record-only accounting, full-slot grid code, metrics/report/integrity adapters and two package layouts. `reqsim-eval sample-campaign` is authored as a trusted evaluator composition for the three original SAMPLE scenarios with explicit resource paths. Its command and imports have not run. Live adapters refuse; account keys and budgets are absent.
 
-The joined source was integrated locally at e0c3c0f9879b19afeca2894b090081bae72b52b8. The campaign was reviewed against D4 adapter candidate 04941e218fac1feafc0be0f817517b24a5bcdcfa, which is included in that integration. Reported syntax, JSON/TOML parsing and source tracing were static checks by the delivery authors and their reviewers; they do not establish joined behavior.
+The initial joined source was integrated locally at e0c3c0f9879b19afeca2894b090081bae72b52b8. Its reviewed campaign successor 6f472062149de77fe33e76ac8c68c88363eee4c3 consumes D4's integrated combined report adapter from candidate 04941e218fac1feafc0be0f817517b24a5bcdcfa. Both candidates are included in this checkout. Reported syntax, JSON/TOML parsing and source tracing were static checks by the delivery authors and their reviewers; they do not establish joined behavior.
 
 ## Later activation
 
