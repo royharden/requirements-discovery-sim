@@ -1,0 +1,161 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+    },
+    "ticket": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16000
+    },
+    "register_before": {
+      "$ref": "#/$defs/Register"
+    },
+    "public": {
+      "$ref": "#/$defs/PublicBundle"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "ticket",
+    "register_before",
+    "public"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "CellRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requirement_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+        },
+        "clause": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "clause"
+      ]
+    },
+    "Role": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role_id": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ]
+        },
+        "responsibility": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        }
+      },
+      "required": [
+        "role_id",
+        "responsibility"
+      ]
+    },
+    "FieldDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/CellRef"
+        },
+        "value_type": {
+          "enum": [
+            "str",
+            "int",
+            "bool"
+          ]
+        },
+        "owner": {
+          "enum": [
+            "Operations",
+            "Finance",
+            "Support"
+          ]
+        },
+        "lexicon": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "ref",
+        "value_type",
+        "owner",
+        "lexicon"
+      ]
+    },
+    "Register": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": [
+            "string",
+            "integer",
+            "boolean"
+          ]
+        }
+      }
+    },
+    "PublicBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "company_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldDefinition"
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "policy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        }
+      },
+      "required": [
+        "company_name",
+        "roles",
+        "fields",
+        "policy"
+      ]
+    }
+  },
+  "title": "Provisional public scenario source schema"
+}
