@@ -1,6 +1,6 @@
 """Full-slot recovery and hand-computed paired/stratified controls."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from decimal import Inexact, Rounded, localcontext
 from random import Random
 
@@ -9,6 +9,7 @@ import pytest
 from reqsim.runner.grid import REQUIRED_PINS, make_schedule, run_grid
 from reqsim_eval.metrics import GradeRow, ScheduledSlot, paired_comparison, summarize
 from reqsim_eval.metrics.bootstrap import stratified_interval
+from reqsim_eval.runner.metrics import aggregate
 
 PINS = {key: "a" * 64 for key in REQUIRED_PINS}
 
@@ -82,6 +83,7 @@ def test_paired_matrix_zero_hidden_unknown_cost_missing_and_corrupt():
     slots, rows = matrix()
     comparison = paired_comparison(slots, rows, agent_id="a")
     assert comparison["inference_allowed"] and comparison["mean_delta"] == -0.5
+    assert comparison["interpretation"] == "descriptive_only"
     assert [row["delta"] for row in comparison["scenario_deltas"]] == [-1, 0]
     assert comparison["percentile_interval"] == [-1, 0]
     summaries = summarize(slots, rows)
@@ -90,10 +92,14 @@ def test_paired_matrix_zero_hidden_unknown_cost_missing_and_corrupt():
     assert left["total_cost_usd"] is None and left["clean_success_rate"] == 2 / 3
     missing = paired_comparison(slots, rows[:-1], agent_id="a")
     assert not missing["inference_allowed"] and missing["mean_delta"] is None
+    assert missing["interpretation"] == "descriptive_only"
     corrupt = [replace(rows[0], input_hashes={"wrong": "pin"}), *rows[1:]]
     assert not paired_comparison(slots, corrupt, agent_id="a")["inference_allowed"]
     with pytest.raises(ValueError, match="duplicate"):
         summarize(slots, [*rows, rows[0]])
+    aggregated = aggregate({"slots": [asdict(slot) for slot in slots], "grades": [asdict(row) for row in rows]})
+    assert aggregated["interpretation"] == "descriptive_only; no study or admission acceptance implied"
+    assert all(pair["interpretation"] == "descriptive_only" for pair in aggregated["comparisons"])
 
 
 def test_bootstrap_independent_reference_fixed_family_sizes():
