@@ -1,7 +1,5 @@
 """P2 public world positive/negative controls, with local-only SQLite files."""
 from copy import deepcopy
-import os
-from pathlib import Path
 import subprocess
 import sys
 import uuid
