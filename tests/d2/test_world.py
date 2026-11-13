@@ -1,5 +1,7 @@
 """P2 public world positive/negative controls, with local-only SQLite files."""
 from copy import deepcopy
+import os
+from pathlib import Path
 import subprocess
 import sys
 import uuid
@@ -124,6 +126,23 @@ os._exit(73)
         assert world.register()["R"]["n"] == (2 if committed else 1)
         assert len(world.events()) == (1 if committed else 0)
         verify_snapshot(world.snapshot())
+
+
+def test_disk_world_close_reopen_revisions_and_snapshot_match():
+    """A closed disk world is readable by a later connection on the same LOCALAPPDATA file."""
+    path = disk_path()
+    root = path.parents[1]
+    assert root == Path(os.environ["LOCALAPPDATA"]).resolve() / "PortfolioBuilder" / "reqsim"
+    assert "onedrive" not in str(path).casefold()
+    with SQLiteWorld(path, INITIAL) as writer:
+        assert writer.edit("R", "n", 2, 0)["status"] == "applied"
+        written_revisions = writer.revisions()
+        written_snapshot = writer.snapshot()
+    assert path.is_file()
+    with SQLiteWorld(path) as reader:
+        assert reader.revisions() == written_revisions
+        assert reader.snapshot() == written_snapshot
+        verify_snapshot(reader.snapshot())
 
 
 def test_local_path_refusal_and_trial_isolation(tmp_path):
