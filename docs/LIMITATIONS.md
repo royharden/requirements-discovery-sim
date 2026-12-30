@@ -33,7 +33,7 @@ Matcher-dependent measures are matcher-mediated, not pure agent ability.
 No composite, leaderboard, person rating or hiring score. No claim of novelty over
 TheAgentCompany, Ambig-SWE/InteractiveSWEAgents or tau2-bench. No silent exclusions,
 lowered matcher floors, post-opening tuning, fabricated costs or independent-pass claims.
-Jev, generative matchers, live studies, adaptive oracle and publication remain outside
+Jev, generative matchers, live studies, adaptive oracle and publication of study results remain outside
 this scope. Source rights remain pending. NORMAL local validation exercises keyless
 SAMPLE runtime, wheel isolation, replay and adversarial controls; it establishes no
 held-out study result, model effect, S3 monetary authority or independent gate pass.

@@ -8,7 +8,7 @@ collateral changes.
 
 **NORMAL local validation; no study acceptance.** Keyless SAMPLE execution and local
 regression checks now run. Any fixture/replay output carries a SAMPLE / SIMULATED
-label. Custodian/verifier admission gates, held-out studies and publication remain
+label. Custodian/verifier admission gates, held-out studies and publication of study results remain
 pending. Validation commands and their scope are in [PACKAGING.md](docs/PACKAGING.md).
 
 The runtime distribution `reqsim` owns world effects, agents, providers and grid
@@ -39,6 +39,6 @@ grid, paired/bootstrap controls and the public SAMPLE campaign. Public sample da
 prompt and protocol are explicit external inputs; they are not embedded in wheels.
 
 All broader owner decisions remain pending: custody and independent verification,
-held-out data, study/model selection and spending, source rights, publication and
-deployment. USD 0; no accounts, keys, model calls or public release. The private outer
+held-out data, study/model selection and spending, source rights, publication of study results and
+deployment. The source repository is public. USD 0; no accounts, keys or model calls. The private outer
 coordination shell holds the authoritative plan, admission and decision records.
